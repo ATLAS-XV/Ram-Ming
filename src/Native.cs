@@ -144,6 +144,7 @@ namespace RamMing
                         string[] a = About(path);
                         x.Company = a[0];
                         x.Product = a[1];
+                        x.Game = Games.Is(path);
                     }
                     if (x.Name == "MemCompression" || x.Name == "Memory Compression") CompressedStore = Math.Max(x.Ram, Marshal.ReadInt64(p, 144));
                     list.Add(x);
@@ -343,6 +344,65 @@ namespace RamMing
             }
             catch (Exception) { return null; }
             finally { foreach (object o in com) Marshal.ReleaseComObject(o); }
+        }
+    }
+
+    /// <summary>Games that are in no known place. Windows keeps a list of those it has recognised, and most carry a file that says so.</summary>
+    public static class Games
+    {
+        public static string Keys = @"System\GameConfigStore\Children"; // tests have a list of their own
+
+        // Libraries of the game stores and engines lie next to a game. The others lie at the top of its folder: Wargaming, Blizzard, Xbox.
+        static readonly string[] Beside = { "steam_api64.dll", "steam_api.dll", "EOSSDK-Win64-Shipping.dll", "Galaxy64.dll", "UnityPlayer.dll" }, Top = { "game_info.xml", ".build.info", "MicrosoftGame.config" };
+        // Launchers, and the Unreal engine with its tools: they carry the files of games, but are none. A launcher that counts as a game would seem to run one all day.
+        static readonly string[] Not = { "\\battle.net\\", "\\gog galaxy\\", "\\ea desktop\\", "\\ubisoft game launcher\\", "\\riot client\\", "\\rockstar games\\launcher\\", "\\social club\\", "\\epic games\\launcher\\", "\\epic online services\\", "\\wargaming.net\\gamecenter\\", "\\engine\\binaries\\" };
+        static readonly string Windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows) + "\\";
+        static readonly Dictionary<string, bool> marked = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        static HashSet<string> listed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        static DateTime read;
+
+        public static bool Is(string path)
+        {
+            if (path.Length < 4 || path[1] != ':' || path.StartsWith(Windows, StringComparison.OrdinalIgnoreCase)) return false; // nor on another computer: asking takes too long
+            if (Not.Any(n => path.IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0)) return false;
+            if ((DateTime.UtcNow - read).Duration().TotalMinutes > 1) { read = DateTime.UtcNow; listed = List(); }
+            if (listed.Contains(path)) return true;
+            bool yes;
+            if (!marked.TryGetValue(path, out yes)) marked[path] = yes = Marked(path);
+            return yes;
+        }
+
+        internal static void Forget() { read = default(DateTime); marked.Clear(); }
+
+        static HashSet<string> List()
+        {
+            HashSet<string> all = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(Keys))
+                    foreach (string n in k == null ? new string[0] : k.GetSubKeyNames())
+                        using (Microsoft.Win32.RegistryKey g = k.OpenSubKey(n))
+                        {
+                            string f = g == null ? null : g.GetValue("MatchedExeFullPath") as string;
+                            if (!string.IsNullOrEmpty(f)) all.Add(f);
+                        }
+            }
+            catch (Exception ex) { if (!(ex is System.Security.SecurityException || ex is UnauthorizedAccessException || ex is System.IO.IOException)) throw; }
+            return all;
+        }
+
+        static bool Marked(string path)
+        {
+            if (path.EndsWith("-Shipping.exe", StringComparison.OrdinalIgnoreCase)) return true; // how the Unreal engine names a finished game
+            try
+            {
+                string d = System.IO.Path.GetDirectoryName(path);
+                if (Beside.Any(f => System.IO.File.Exists(System.IO.Path.Combine(d, f)))) return true;
+                for (int up = 0; up < 4 && d != null && d.Length > 3; up++, d = System.IO.Path.GetDirectoryName(d))
+                    if (Top.Any(f => System.IO.File.Exists(System.IO.Path.Combine(d, f)))) return true;
+            }
+            catch (ArgumentException) { } // a path that makes no sense
+            return false;
         }
     }
 

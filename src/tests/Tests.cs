@@ -69,7 +69,7 @@ namespace RamMing
         {
             string win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
             foreach (Proc p in new[] {
-                P(win + @"\explorer.exe", "Microsoft Corporation"), P(win + @"\System32\svchost.exe"), P(""), P(win + @"\SystemApps\X\SearchHost.exe"),
+                P(win + @"\explorer.exe", "Microsoft Corporation"), P(win + @"\System32\svchost.exe"), P(""), P(win + @"\SystemApps\X\TextInputHost.exe"),
                 P(@"C:\Program Files\Windows Defender\MsMpEng.exe", "Microsoft Corporation"), P(@"C:\ProgramData\Microsoft\Windows Defender\Platform\4\MsMpEng.exe", "Microsoft Corporation"),
                 P(@"C:\Program Files\NordVPN\NordVPN.exe", "nordvpn s.a.", "NordVPN"), P(@"C:\Program Files\NVIDIA Corporation\x\NVIDIA Notification.exe", "NVIDIA Corporation"),
                 P(@"C:\Program Files\Common Files\Microsoft Shared\ClickToRun\AppVShNotify.exe", "Microsoft Corporation"),
@@ -102,9 +102,65 @@ namespace RamMing
                 P(win + @"\SystemApps\X\SearchHost.exe", "", "", 10, 1, 1), P(wv, "Microsoft Corporation", "", 11, 10, 2), P(wv, "Microsoft Corporation", "", 12, 11, 3),
                 P(@"C:\ProgramData\Wargaming.net\GameCenter\wgc.exe", "", "", 20, 1, 1), P(@"C:\Games\World_of_Tanks_EU\WorldOfTanks.exe", "", "", 21, 20, 5), P(@"C:\X\me.exe", "", "", 99, 1, 1) };
             List<AppGroup> gs = Rules.Group(all, 1, 99);
-            Ok(gs.Single(g => g.Key == "windows").Procs.Count == 3, "the WebView2 of Windows search counts as Windows");
+            Ok(gs.Single(g => g.Key == "shell").Procs.Count == 3 && !gs.Any(g => g.Key == "windows"), "the WebView2 of Windows search belongs to the search");
             Ok(gs.Single(g => g.Key == "wargaming").StartedOthers, "a launcher knows it started a game");
             Ok(!gs.Any(g => g.Procs.Any(p => p.Pid == 99)), "it does not see itself");
+        }
+
+        // ---- games from anywhere, and the parts of Windows that rest until you open them
+        static void GamesTest(string dir)
+        {
+            foreach (string f in new[] { @"D:\SteamLibrary\steamapps\common\X\x.exe", @"C:\XboxGames\X\Content\x.exe", @"C:\GOG Games\X\x.exe", @"C:\Program Files (x86)\GOG Galaxy\Games\X\x.exe", @"C:\Program Files\EA Games\X\x.exe", @"C:\Program Files (x86)\Origin Games\X\x.exe",
+                @"C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\games\X\x.exe", @"C:\Amazon Games\Library\X\x.exe", @"C:\Riot Games\VALORANT\live\x.exe", @"C:\Program Files\Rockstar Games\Grand Theft Auto V\GTA5.exe", @"C:\Program Files\Epic Games\X\x.exe" })
+                Ok(Rules.Identify(P(f, "", "", 1, 0, 1)).Lock == "Running game", "a game by its place: " + f);
+            foreach (string f in new[] { @"C:\Program Files (x86)\Steam\steam.exe", @"C:\Program Files (x86)\GOG Galaxy\GalaxyClient.exe", @"C:\Program Files\Electronic Arts\EA Desktop\EA Desktop\EADesktop.exe", @"C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\upc.exe",
+                @"C:\Riot Games\Riot Client\RiotClientServices.exe", @"C:\Program Files\Epic Games\UE_5.6\Engine\Binaries\Win64\UnrealEditor.exe", @"C:\Program Files\Rockstar Games\Launcher\Launcher.exe", @"C:\Program Files (x86)\Epic Games\Launcher\Portal\Binaries\Win64\EpicGamesLauncher.exe" })
+                Ok(Rules.Identify(P(f, "", "", 1, 0, 1)).Lock == null, "a launcher is not a game: " + f);
+            Func<string, bool, Identity> I = (f, known) => { Proc x = P(f, "", "", 1, 0, 1); x.Game = known; return Rules.Identify(x); };
+            Ok(I(@"E:\Games\World_of_Warships\bin\1\bin64\WorldOfWarships64.exe", true).Lock == "Running game", "a game that Windows knows, anywhere");
+            Ok(I(@"C:\Program Files (x86)\Steam\steam.exe", true).Launcher && I(@"C:\ProgramData\Wargaming.net\GameCenter\wgc.exe", true).Launcher && I(@"C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe", true).Lock == null, "a launcher or a browser stays what it is, even if Windows took it for a game");
+
+            // what the folder and Windows' own list say
+            string root = Path.Combine(dir, "games Δοκιμή"), keys = @"Software\Ram-Ming-test-games-" + Process.GetCurrentProcess().Id, real = Games.Keys;
+            Func<string, string, string> Put = (exe, mark) => { foreach (string f in new[] { exe, mark }) if (f != null) { string full = Path.Combine(root, f); Directory.CreateDirectory(Path.GetDirectoryName(full)); File.WriteAllText(full, "x"); } return Path.Combine(root, exe); };
+            try
+            {
+                string plain = Put(@"Tool\tool.exe", null), listed = Put(@"Old\game.exe", null);
+                Games.Keys = keys; Games.Forget();
+                Ok(!Games.Is(plain) && !Games.Is(listed) && !Games.Is(""), "an ordinary program is not a game");
+                Ok(Games.Is(Put(@"Ships\bin\7\bin64\ships.exe", @"Ships\game_info.xml")) && Games.Is(Put(@"Blizz\_retail_\b.exe", @"Blizz\.build.info")) && Games.Is(Put(@"Xb\x.exe", @"Xb\MicrosoftGame.config")), "a game by the file at the top of its folder");
+                Ok(Games.Is(Put(@"Uni\u.exe", @"Uni\UnityPlayer.dll")) && Games.Is(Put(@"St\s.exe", @"St\steam_api64.dll")) && Games.Is(Put(@"Un\Binaries\Win64\Un-Win64-Shipping.exe", null)), "a game by its engine or store");
+                Ok(!Games.Is(Put(@"Battle.net\Battle.net.exe", @"Battle.net\.build.info")) && !Games.Is(@"\\no-such-pc\share\game-Shipping.exe") && !Games.Is(Environment.GetFolderPath(Environment.SpecialFolder.Windows) + @"\x-Shipping.exe"), "not the launcher of Blizzard, another computer or Windows");
+                Ok(!Games.Is(Put(@"GOG Galaxy\GalaxyClient.exe", @"GOG Galaxy\Galaxy64.dll")) && !Games.Is(Put(@"Riot Client\r.exe", @"Riot Client\EOSSDK-Win64-Shipping.dll")), "nor another launcher, which carries the same files");
+                Ok(!Games.Is(Put(@"UE\Engine\Binaries\Win64\UnrealEditor.exe", @"UE\Engine\Binaries\Win64\EOSSDK-Win64-Shipping.dll")), "making games is not playing them");
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(keys + @"\a")) k.SetValue("MatchedExeFullPath", listed.ToUpperInvariant());
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(keys + @"\b")) k.SetValue("Type", 1);
+                Games.Forget();
+                Ok(Games.Is(listed) && !Games.Is(plain), "a game because Windows has recognised it");
+            }
+            finally
+            {
+                Games.Keys = real; Games.Forget();
+                Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(keys, false);
+                if (Directory.Exists(root)) Directory.Delete(root, true);
+            }
+
+            Proc game = P(@"E:\Games\X\x.exe", "", "", 21, 20, 5); game.Game = true;
+            List<AppGroup> gs = Rules.Group(new List<Proc> { P(@"C:\Tools\Other Launcher\l.exe", "", "", 20, 1, 1), game, P(@"C:\Tools\Else\e.exe", "", "", 30, 1, 1) }, 1, 99);
+            Ok(gs.All(g => g.GameRunning) && Judge.NoClose(gs.Single(g => g.Procs[0].Pid == 20), false) == "It started the game that is running" && Judge.NoClose(gs.Single(g => g.Procs[0].Pid == 30), false) == null, "whatever started a game stays open while it runs, others do not matter");
+
+            string win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            foreach (string f in new[] { @"\SystemApps\Microsoft.Windows.Search_cw5n1h2txyewy\SearchApp.exe", @"\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\SearchHost.exe", @"\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartMenuExperienceHost.exe", @"\ImmersiveControlPanel\SystemSettings.exe" })
+                Ok(Rules.Identify(P(win + f, "", "", 1, 0, 1)).Key == "shell", "rests until you open it: " + Path.GetFileName(f));
+            foreach (string f in new[] { win + @"\explorer.exe", win + @"\System32\svchost.exe", win + @"\System32\dwm.exe", win + @"\System32\SearchApp.exe", win + @"\Temp\SearchApp.exe", win + @"\SystemApps\X\TextInputHost.exe", @"C:\Users\x\SystemApps\X\SearchApp.exe" })
+                Ok(Rules.Identify(P(f, "", "", 1, 0, 1)).Key != "shell", "does not count as that: " + f);
+            Identity shell = Rules.Identify(P(win + @"\SystemApps\X\SearchApp.exe", "", "", 1, 0, 1));
+            AppGroup sh = new AppGroup { Id = shell, Procs = { new Proc { Pid = Process.GetCurrentProcess().Id, Ram = 200L << 20, Reserved = 300L << 20 } }, IdleSince = DateTime.UtcNow.AddHours(-1), HiddenSince = DateTime.UtcNow.AddHours(-1) };
+            Settings s = new Settings { Launchers = true }; s.Modes["shell"] = Mode.Close;
+            Ok(Judge.CanCompress(sh, s, new Memory(), DateTime.UtcNow, 5) && s.ModeOf(shell) == Mode.Compress, "idle parts of Windows are compressed");
+            Ok(!Judge.CanClose(sh, s, new Memory(), DateTime.UtcNow, false, 0) && Closer.Close(sh, true) == CloseResult.Failed, "but never closed, not even by force or by a changed settings file");
+            s.Modes["shell"] = Mode.Never;
+            Ok(!Judge.CanCompress(sh, s, new Memory(), DateTime.UtcNow, 5), "and left alone if you say so");
         }
 
         // ---- putting it in place and taking it away, in a folder and a registry key of its own
@@ -510,7 +566,7 @@ namespace RamMing
             if (a.Contains("look")) { Look(); return 0; }
             try
             {
-                RulesTest(); PlanTest(); AutomaticTest(); LearnTest(); ButtonTest(dir); UpdateTest();
+                RulesTest(); GamesTest(dir); PlanTest(); AutomaticTest(); LearnTest(); ButtonTest(dir); UpdateTest();
                 InstallTest(dir);
                 StartupTest(dir);
                 if (!a.Contains("silent")) LiveTest(dir);

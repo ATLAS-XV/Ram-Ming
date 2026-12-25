@@ -1,10 +1,10 @@
 # Ram-Ming privacy policy
-Version 4, 25 December 2026
+Version 5, 25 December 2026
 
 Ram-Ming keeps what it sees on your PC. It makes no connection to the internet and sends nothing to ATLAS-XV, who made it, or to anyone else. There is no account, no advertising and no tracking.
 
 # What it looks at on your PC
-To find apps that sit idle, Ram-Ming reads which programs are running, their names, makers and file locations, how much memory, processor and network they use, whether they play sound, whether they have a window and which one is in front. When you open the page Startup, it also reads which programs open with Windows. It does not read what is inside your files, windows, messages or network traffic.
+To find apps that sit idle, Ram-Ming reads which programs are running, their names, makers and file locations, how much memory, processor and network they use, whether they play sound, whether they have a window and which one is in front. To leave games alone, it reads the list of games that Windows itself has recognised, and looks whether the folder of a running program holds a file that only games have. When you open the page Startup, it also reads which programs open with Windows. It does not read what is inside your files, windows, messages or network traffic.
 
 # How it is used and how long it is kept
 It is used only on your PC, to show you where your RAM goes and to decide what to compress or close. It stays in memory while Ram-Ming runs and is gone when you quit.

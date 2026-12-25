@@ -251,7 +251,7 @@
         </StackPanel>
         <ScrollViewer x:Name="PageApps" Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False">
           <StackPanel><ItemsControl x:Name="Apps" ItemTemplate="{StaticResource AppRow}" Focusable="False"/>
-            <TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,6,14,0" Text="Windows, drivers, running games it recognizes, and the security, anti-cheat and accessibility apps it knows are left alone, so they are not listed. For anything else choose Never touch."/></StackPanel>
+            <TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,6,14,0" Text="Drivers, running games, the security, anti-cheat and accessibility apps it knows, and Windows are left alone, so they are not listed. Of Windows only the Start menu, search and Settings are compressed while you do not use them. For anything else choose Never touch."/></StackPanel>
         </ScrollViewer>
         <ScrollViewer x:Name="PageLog" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
           <StackPanel><TextBlock x:Name="NoLog" Text="Nothing yet. What I do shows up here until you quit, with free RAM before and after." Foreground="{StaticResource Dim}" TextWrapping="Wrap"/><ItemsControl x:Name="Log" ItemTemplate="{StaticResource LogRow}" Focusable="False"/></StackPanel>

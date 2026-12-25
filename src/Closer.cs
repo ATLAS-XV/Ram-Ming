@@ -64,7 +64,7 @@ namespace RamMing
 
         public static CloseResult Close(AppGroup g, bool force)
         {
-            if (g.Id.Lock != null) return CloseResult.Failed; // second safety: locked programs never close
+            if (g.Id.Lock != null || g.Id.Keep != null) return CloseResult.Failed; // second safety: locked programs and parts of Windows never close
             List<Proc> alive = g.Procs.Where(Alive).OrderByDescending(p => p.Reserved).ToList();
             if (alive.Count == 0) return CloseResult.Closed;
             Proc main = alive[0];

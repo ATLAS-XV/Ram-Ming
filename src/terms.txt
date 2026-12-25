@@ -1,5 +1,5 @@
 # Ram-Ming licence and terms
-Version 4, 25 December 2026
+Version 5, 25 December 2026
 
 Ram-Ming is made by ATLAS-XV. It is free and open source. This text says what you may do with it, and what to know before you turn it on. If you do not accept it, choose Quit and delete Ram-Ming.
 
@@ -11,7 +11,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 # 2. What Ram-Ming does
-It asks Windows to compress the memory of apps you are not using. It can also close apps in the background, but only the ones you allow: game launchers if you switched that on, and each app you set to "May close" or choose to close yourself. You can change these choices, or switch automatic mode off, at any time.
+It asks Windows to compress the memory of apps you are not using, and of the Start menu, search and Settings of Windows while you are not using them. Those parts of Windows are never closed. It can also close apps in the background, but only the ones you allow: game launchers if you switched that on, and each app you set to "May close" or choose to close yourself. You can change these choices, or switch automatic mode off, at any time.
 On the page Startup it shows which programs open with Windows. It switches one of them off, or on again, only when you press its switch. It uses the switch that Windows itself has for this, and deletes nothing.
 
 # 3. What to know before you turn it on

@@ -21,7 +21,7 @@ namespace RamMing
     {
         public string Key, Name, Note, Status, Path, Why; // Why: the reason it cannot be closed now
         public Mode Mode;
-        public bool CanClose, CanCompress, Compressed, AtOnce; // AtOnce: closing ends it without asking it
+        public bool CanClose, CanCompress, Compressed, AtOnce, Stays; // AtOnce: closing ends it without asking it. Stays: it is never closed
         public long Ram, Reserved;
         public double Heat; // 1 in use, 0.5 halfway, 0 cold
     }
@@ -88,7 +88,7 @@ namespace RamMing
                     Status = Judge.Status(g, s, Memory, now, gaming, plan),
                     Why = Judge.NoClose(g, gaming),
                     CanClose = Judge.NoClose(g, gaming) == null,
-                    AtOnce = g.Id.KillSafe,
+                    AtOnce = g.Id.KillSafe, Stays = g.Id.Keep != null,
                     CanCompress = Judge.CanCompress(g, s, Memory, now, 0),
                     Compressed = !awake && Memory.Was(g, now) > 0,
                     Heat = awake ? 1 : Memory.Was(g, now) > 0 ? 0 : Math.Max(0, 1 - (now - g.IdleSince).TotalMinutes / cool)

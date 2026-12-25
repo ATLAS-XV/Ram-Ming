@@ -390,6 +390,7 @@ namespace RamMing
             foreach (Mode mode in new[] { Mode.Compress, Mode.Close, Mode.Never })
             {
                 Mode mine = mode;
+                if (r.Stays && mode == Mode.Close) continue;
                 Action set = delegate { engine.Change(s => s.Modes[key] = mine); line.Row.Mode = mine; line.Set(line.Row); };
                 Item(m, mode == Mode.Compress ? "Compress only" : mode == Mode.Close ? "May close, if compressing is not enough" : "Never touch", true, delegate
                 {

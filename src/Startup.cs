@@ -92,7 +92,7 @@ namespace RamMing
             {
                 string[] a = s.Gone ? new[] { "", "" } : About(file);
                 Identity id = Rules.Identify(new Proc { Name = name, Path = file, Company = a[0], Product = a[1] });
-                if (id.Key == "windows") s.Why = id.Lock;
+                if (id.Key == "windows" || id.Keep != null) s.Why = id.Lock ?? id.Keep;
                 else
                 {
                     s.Key = id.Key;

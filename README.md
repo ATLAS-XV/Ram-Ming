@@ -29,8 +29,9 @@ Ram-Ming watches which apps you are not using. When free RAM gets low, it asks W
 ## What it leaves alone
 
 - The app you are using, and apps that it sees playing sound, downloading or working in the background
-- Running games that it recognizes
-- Windows itself, hardware software, and the security, anti-cheat and accessibility apps it knows
+- Running games: those of the big launchers, and any other that Windows itself has recognised as a game or that carries the files of one
+- Hardware software, and the security, anti-cheat and accessibility apps it knows
+- Windows itself. Only its Start menu, search and Settings are compressed while you do not use them, and never closed
 - It may compress an app that has an open window, but does not close it
 
 ## Before you use it

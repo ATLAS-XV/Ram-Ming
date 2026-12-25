@@ -15,12 +15,14 @@ namespace RamMing
         public int Pid, Parent, Session;
         public string Name = "", Path = "", Company = "", Product = "";
         public long Created, Ram, Reserved, Cpu, Io, Net = -1; // Net: -1 when Windows will not say
+        public bool Game; // Windows has it in its list of games, or its folder says so
     }
 
     /// <summary>What a program is.</summary>
     public sealed class Identity
     {
-        public string Key, Name, Note = "", Lock;
+        public string Key, Name, Note = "", Lock; // Lock: the reason to leave it alone completely
+        public string Keep; // the reason it is never closed, though it may be compressed
         public bool Launcher, KillSafe;
         public string StopExe, StopArgs;
     }
@@ -33,7 +35,7 @@ namespace RamMing
     {
         public Identity Id;
         public List<Proc> Procs = new List<Proc>();
-        public bool HasWindow, Front, WasFront, Audio, StartedOthers, GameRunning;
+        public bool HasWindow, Front, WasFront, Audio, StartedOthers, StartedGame, GameRunning;
         public double CpuShare, NetPerSec;
         public DateTime IdleSince;   // last time it was in front or doing something
         public DateTime HiddenSince; // same, but an open window also counts as use
@@ -78,25 +80,37 @@ namespace RamMing
         static Identity Launcher(string key, string name) { return new Identity { Key = key, Name = name, Note = "Game downloads stop too", Launcher = true }; }
         static Identity Locked(string key, string name, string why) { return new Identity { Key = key, Name = name, Lock = why }; }
         static Identity System() { return Locked("windows", "Windows", "Part of Windows"); }
+        static Identity Playing(Proc p, string path) { return Locked("game:" + global::System.IO.Path.GetDirectoryName(path), Best(p, "Game"), "Running game"); }
+
+        // The parts of Windows that wait, unseen, until you open them. Only Windows can put programs in these folders, so the name is not a trick.
+        static readonly Regex Resting = new Regex(@"^(systemapps\\[^\\]+\\(searchapp|searchhost|searchui|startmenuexperiencehost|shellexperiencehost)|immersivecontrolpanel\\systemsettings)\.exe$", RegexOptions.IgnoreCase);
 
         /// <summary>A browser or video player: full screen means a film, not a game.</summary>
         public static bool IsViewer(string name) { return Viewer.IsMatch(name); }
 
+        // Where the launchers put games. The second kind holds the launcher too, which is not a game.
+        static readonly string[] Libraries = { "\\steamapps\\common\\", "\\xboxgames\\", "\\gog games\\", "\\gog galaxy\\games\\", "\\ea games\\", "\\origin games\\", "\\ubisoft game launcher\\games\\", "\\amazon games\\library\\" };
+        static readonly string[][] Mixed = { new[] { "\\epic games\\", "launcher\\", "epic online services\\", "directxredist\\", "ue_" }, new[] { "\\riot games\\", "riot client\\" }, new[] { "\\rockstar games\\", "launcher\\", "social club\\" } };
+
+        /// <summary>By its place alone. A game anywhere else is known by what Windows and its folder say: see Proc.Game.</summary>
         public static bool IsGame(string path)
         {
             string p = path.ToLowerInvariant();
-            if (p.Contains("\\steamapps\\common\\")) return true;
-            int i = p.IndexOf("\\epic games\\", StringComparison.Ordinal);
-            if (i < 0) return false;
-            string rest = p.Substring(i + 12);
-            return !rest.StartsWith("launcher\\") && !rest.StartsWith("epic online services\\");
+            if (Libraries.Any(l => p.Contains(l))) return true;
+            foreach (string[] m in Mixed)
+            {
+                int i = p.IndexOf(m[0], StringComparison.Ordinal);
+                if (i >= 0) return !m.Skip(1).Any(not => p.Substring(i + m[0].Length).StartsWith(not));
+            }
+            return false;
         }
 
         public static Identity Identify(Proc p)
         {
             string path = (p.Path ?? "").ToLowerInvariant();
+            if (path.StartsWith(Win) && Resting.IsMatch(path.Substring(Win.Length))) return new Identity { Key = "shell", Name = "Start menu and search", Keep = "Part of Windows" };
             if (path == "" || path.StartsWith(Win)) return System();
-            if (IsGame(path)) return Locked("game:" + global::System.IO.Path.GetDirectoryName(path), Best(p, "Game"), "Running game");
+            if (IsGame(path)) return Playing(p, path);
             if (Security.IsMatch(p.Company + " " + p.Product + " " + p.Name)) return Locked("safe:" + Folder(path), Best(p, p.Name), "Security");
             if (Care.IsMatch(p.Company + " " + p.Product + " " + p.Name)) return Locked("safe:" + Folder(path), Best(p, p.Name), "Must keep running");
             if (path.Contains("\\windows defender")) return System();
@@ -121,6 +135,7 @@ namespace RamMing
                     return id;
                 }
                 if (pkg.StartsWith("microsoftwindows.") || pkg.StartsWith("microsoft.windows") || pkg.StartsWith("microsoft.sechealth")) return System();
+                if (p.Game && !IsViewer(p.Name)) return Playing(p, path);
                 return Make("pkg:" + pkg, Best(p, pkg), "");
             }
             if (path.EndsWith("\\claude.exe") || path.Contains("\\appdata\\local\\claude")) return Make("claude", "Claude", "It may be working on something for you");
@@ -141,6 +156,7 @@ namespace RamMing
             }
             if (path.Contains("\\proton\\drive\\")) return Make("protondrive", "Proton Drive", "Your files stop syncing");
             if (path.Contains("\\clicktorun\\")) return System();
+            if (p.Game && !IsViewer(p.Name)) return Playing(p, path); // after the launchers: they carry the same files
             if (Hardware.IsMatch(p.Company) || Hardware.IsMatch(Folder(path))) return Locked("hw:" + Folder(path), Best(p, p.Name), "Runs your hardware");
             return Make("dir:" + Folder(path), Best(p, p.Name), "");
         }
@@ -210,9 +226,11 @@ namespace RamMing
                 Proc up;
                 if (p.Pid == 0 || p.Pid == myPid || !byPid.TryGetValue(p.Parent, out up) || up.Created > p.Created) continue;
                 string mine = ids[p.Pid].Key, theirs = ids[up.Pid].Key;
-                if (mine != theirs && mine != "windows" && groups.ContainsKey(theirs)) groups[theirs].StartedOthers = true;
+                if (mine == theirs || mine == "windows" || !groups.ContainsKey(theirs)) continue;
+                groups[theirs].StartedOthers = true;
+                if (mine.StartsWith("game:")) groups[theirs].StartedGame = true;
             }
-            bool game = all.Any(p => p.Session == mySession && IsGame(p.Path ?? ""));
+            bool game = ids.Values.Any(i => i.Key.StartsWith("game:"));
             foreach (AppGroup g in groups.Values) g.GameRunning = game;
             return groups.Values.ToList();
         }
@@ -257,7 +275,7 @@ namespace RamMing
         public Pace Pace = Pace.Balanced;
         public bool Auto, Notify = true; // Auto stays off until the user accepts the terms and says yes
         /// <summary>Raise this when terms.txt changes in substance: everyone is asked again before anything happens.</summary>
-        public const int TermsNow = 4;
+        public const int TermsNow = 5;
         public int Terms; // the version that was accepted, 0 for none
         public string AcceptedOn = ""; // the day, as 2026-12-25
         public bool Welcomed { get { return Terms >= TermsNow; } set { Terms = value ? TermsNow : 0; AcceptedOn = value ? DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : ""; } }
@@ -267,7 +285,7 @@ namespace RamMing
         public Mode ModeOf(Identity id)
         {
             Mode m;
-            return Modes.TryGetValue(id.Key, out m) ? m : id.Launcher && Launchers ? Mode.Close : Mode.Compress;
+            return Modes.TryGetValue(id.Key, out m) && !(m == Mode.Close && id.Keep != null) ? m : id.Launcher && Launchers ? Mode.Close : Mode.Compress;
         }
 
         public Settings Copy()
@@ -416,9 +434,10 @@ namespace RamMing
         /// <summary>Why it must not be closed even when asked to, or null.</summary>
         public static string NoClose(AppGroup g, bool gaming)
         {
-            if (g.Id.Lock != null) return g.Id.Lock;
+            if (g.Id.Lock != null || g.Id.Keep != null) return g.Id.Lock ?? g.Id.Keep;
             if (g.Front) return "In use";
             if (g.HasWindow) return "Has an open window";
+            if (g.StartedGame) return "It started the game that is running"; // some games end with it
             if (g.Id.Launcher && (g.StartedOthers || g.GameRunning || gaming)) return "A game may be running";
             return Working(g);
         }
