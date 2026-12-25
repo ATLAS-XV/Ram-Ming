@@ -44,6 +44,55 @@ namespace RamMing
         public static string Say(Mode m) { return m == RamMing.Mode.Close ? "May close" : m == RamMing.Mode.Never ? "Never touch" : "Compress only"; }
     }
 
+    /// <summary>One program that opens with Windows.</summary>
+    public sealed class StartLine : INotifyPropertyChanged
+    {
+        public event PropertyChangedEventHandler PropertyChanged;
+        public readonly Starter S;
+        long back = -1; // what you would get back without it, or -1 when that is not counted
+
+        public StartLine(Starter s, IList<Row> rows) { S = s; Count(rows); }
+
+        /// <summary>The icon comes after the line: reading many of them takes a moment.</summary>
+        public void Draw(IList<Row> rows)
+        {
+            Row r = Mine(rows); // what runs has a better one than the small helper that starts it
+            if (r != null) Icon = Icons.Of(r.Path); else if (!S.Gone && S.File != "") Icon = Icons.Of(S.File);
+            if (PropertyChanged != null) PropertyChanged(this, new PropertyChangedEventArgs("Icon"));
+        }
+
+        Row Mine(IList<Row> rows) { return S.Key == null || rows == null ? null : rows.FirstOrDefault(x => x.Key == S.Key); }
+
+        public ImageSource Icon { get; private set; }
+        public string Name { get { return S.Name; } }
+        public bool On { get { return S.On; } }
+        public bool Counts { get { return S.On && back > 0; } }
+        public long Back { get { return Math.Max(0, back); } }
+        public double Fade { get { return S.On ? 1 : .45; } }
+        public string Ram { get { return back < 0 ? "" : Fmt.Size(back); } }
+        public Visibility Lever { get { return S.Why == null ? Visibility.Visible : Visibility.Collapsed; } }
+        public string LeverName { get { return "Open " + S.Name + " with Windows"; } }
+        public string Status
+        {
+            get
+            {
+                string now = S.Gone ? "The program is no longer there" : S.On ? (back < 0 ? "Opens with Windows" : "Running now") : "Off"; // what is small or left alone is not counted, so nothing is said about it
+                if (S.Why != null) return now + ". " + S.Why;
+                if (S.Gone) return S.On ? now + ", so you can switch this off" : "Off. " + now;
+                return S.On ? now + (S.Miss == "" ? "" : ". When off, " + S.Miss) : "Off: " + (S.Miss == "" ? "opens only when you open it" : S.Miss);
+            }
+        }
+
+        public void Count(IList<Row> rows)
+        {
+            Row r = Mine(rows);
+            back = r == null ? -1 : AppGroup.Freed(r.Ram, r.Reserved);
+            Tell();
+        }
+
+        public void Tell() { if (PropertyChanged != null) foreach (string p in new[] { "On", "Fade", "Ram", "Status" }) PropertyChanged(this, new PropertyChangedEventArgs(p)); }
+    }
+
     public sealed class LogLine
     {
         public string Time { get; private set; }
@@ -112,6 +161,8 @@ namespace RamMing
         void Quit();
         void Compress(string key);
         void Close(string key, bool force, Action<CloseResult> then);
+        IList<Starter> Starting();
+        void Switch(Starter s, bool on);
     }
 
     sealed class Shell
@@ -122,6 +173,7 @@ namespace RamMing
         readonly IEngine engine;
         readonly ObservableCollection<AppLine> lines = new ObservableCollection<AppLine>();
         readonly ObservableCollection<LogLine> log = new ObservableCollection<LogLine>();
+        readonly ObservableCollection<StartLine> starts = new ObservableCollection<StartLine>();
         readonly Map map;
         readonly Hour hour;
         bool loading;
@@ -149,6 +201,7 @@ namespace RamMing
             hour = Get<Hour>("Hour");
             Get<ItemsControl>("Apps").ItemsSource = lines;
             Get<ItemsControl>("Log").ItemsSource = log;
+            Get<ItemsControl>("Start").ItemsSource = starts;
             Text("Caption", e.Label);
             Text("About", "Version " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3) + ", by ATLAS-XV. Free and open source, under the MIT licence. No account. Ram-Ming itself sends nothing about you or your apps." + (Pack.On ? "\n\nTo remove it: Windows Settings, Apps, Ram-Ming, Uninstall. Its settings go too." : ""));
 
@@ -173,11 +226,29 @@ namespace RamMing
                 if (b != null && b.Tag is string) Menu((string)b.Tag, b);
             }));
             map.Picked += k => Menu(k, null);
-            foreach (string t in new[] { "Apps", "Log", "Set" })
+            foreach (string t in new[] { "Apps", "Log", "Start", "Set" })
             {
                 string mine = t;
-                Get<RadioButton>("Tab" + t).Checked += delegate { foreach (string p in new[] { "Apps", "Log", "Set" }) Get<FrameworkElement>("Page" + p).Visibility = p == mine ? Visibility.Visible : Visibility.Collapsed; };
+                Get<RadioButton>("Tab" + t).Checked += delegate { foreach (string p in new[] { "Apps", "Log", "Start", "Set" }) Get<FrameworkElement>("Page" + p).Visibility = p == mine ? Visibility.Visible : Visibility.Collapsed; };
             }
+            Get<RadioButton>("TabStart").Checked += delegate { Starting(); }; // read again each time: it may have changed elsewhere
+            Get<ItemsControl>("Start").AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler((o, a) =>
+            {
+                CheckBox c = a.OriginalSource as CheckBox;
+                StartLine l = c == null ? null : c.Tag as StartLine;
+                if (l == null) return;
+                engine.Switch(l.S, c.IsChecked == true);
+                l.Tell(); // shows how it is now, also when that did not work
+                StartSum();
+            }));
+            Click("StartMore", delegate { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:startupapps") { UseShellExecute = true })) { } });
+            SizeChangedEventHandler fit = delegate // in a narrow window the tabs come first
+            {
+                FrameworkElement tabs = Get<FrameworkElement>("Tabs"), legend = Get<FrameworkElement>("Legend");
+                legend.Visibility = map.ActualWidth - tabs.ActualWidth - legend.ActualWidth > 4 ? Visibility.Visible : Visibility.Hidden;
+            };
+            map.SizeChanged += fit;
+            Get<FrameworkElement>("Tabs").SizeChanged += fit;
             foreach (Pace p in new[] { Pace.Gentle, Pace.Balanced, Pace.Eager })
             {
                 Pace mine = p;
@@ -365,6 +436,24 @@ namespace RamMing
             Get<RadioButton>("TabSet").Content = u.State == UpdateState.Ready ? "Settings: update ready" : "Settings";
         }
 
+        // ---- what opens with Windows
+        void Starting()
+        {
+            IList<Row> rows = engine.Last == null ? null : engine.Last.Rows;
+            starts.Clear();
+            // what you can switch comes first, the largest on top. The order stays while you look at it
+            foreach (StartLine l in engine.Starting().Select(s => new StartLine(s, rows)).OrderBy(l => l.S.Why != null).ThenBy(l => !l.On).ThenByDescending(l => l.Back).ThenBy(l => l.Name, StringComparer.CurrentCultureIgnoreCase)) starts.Add(l);
+            foreach (StartLine l in starts) { StartLine mine = l; W.Dispatcher.BeginInvoke((Action)delegate { mine.Draw(rows); }, System.Windows.Threading.DispatcherPriority.Background); }
+            StartSum();
+        }
+
+        void StartSum()
+        {
+            int on = starts.Count(l => l.On);
+            long back = starts.Where(l => l.Counts).GroupBy(l => l.S.Key).Sum(g => g.First().Back); // a program can be there twice
+            Text("StartSum", on == 0 ? "Nothing opens by itself when you sign in." : (on == 1 ? "1 program opens" : on + " programs open") + " by " + (on == 1 ? "itself" : "themselves") + " when you sign in." + (back > 0 ? " What runs of them now holds about " + Fmt.Size(back) + "." : ""));
+        }
+
         // ---- news from the guard
         public void Happened(Happening h)
         {
@@ -391,6 +480,8 @@ namespace RamMing
             Text("RamWhat", engine.Busy != null ? "Working…" : n == 0 ? "Nothing idle to hit right now" : "Hit " + (n == 1 ? "1 idle app" : n + " idle apps") + " now");
             map.Show(s);
             hour.Show(engine.History.Concat(new[] { new Sample { At = DateTime.Now, Free = s.Ram.Available } }).ToList(), engine.Log, s.Ram.Total);
+
+            if (Get<FrameworkElement>("PageStart").Visibility == Visibility.Visible) { foreach (StartLine l in starts) l.Count(s.Rows); StartSum(); }
 
             HashSet<string> live = new HashSet<string>(s.Rows.Select(r => r.Key));
             foreach (AppLine l in lines.Where(l => !live.Contains(l.Key)).ToList()) lines.Remove(l);

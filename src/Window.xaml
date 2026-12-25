@@ -169,6 +169,21 @@
       </a:Plate>
     </DataTemplate>
 
+    <DataTemplate x:Key="StartRow">
+      <a:Plate Fill="{StaticResource Plate}" Cut="10" Margin="0,0,8,5">
+        <Grid Margin="14,9,14,10">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition/><ColumnDefinition Width="86"/><ColumnDefinition Width="72"/></Grid.ColumnDefinitions>
+          <Image Source="{Binding Icon}" Width="24" Height="24" Opacity="{Binding Fade}" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <StackPanel Grid.Column="1" Margin="14,0,10,0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Text="{Binding Status}" Foreground="{StaticResource Dim}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}" Margin="0,2,0,0"/>
+          </StackPanel>
+          <TextBlock Grid.Column="2" Text="{Binding Ram}" FontFamily="{StaticResource Steel}" FontStretch="SemiCondensed" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+          <CheckBox Grid.Column="3" IsChecked="{Binding On, Mode=OneWay}" Tag="{Binding}" Visibility="{Binding Lever}" AutomationProperties.Name="{Binding LeverName}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+        </Grid>
+      </a:Plate>
+    </DataTemplate>
+
     <DataTemplate x:Key="LogRow">
       <Grid Margin="0,0,14,14">
         <Grid.ColumnDefinitions><ColumnDefinition Width="46"/><ColumnDefinition Width="22"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -222,12 +237,13 @@
       <Grid Grid.Row="1" Grid.Column="2">
         <Grid.RowDefinitions><RowDefinition Height="1.05*"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <a:Map x:Name="Map" Margin="0,2,0,0"/>
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,14,0,10">
+        <StackPanel x:Name="Tabs" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,14,0,10">
           <RadioButton x:Name="TabApps" Style="{StaticResource Tab}" GroupName="tab" Content="Apps" IsChecked="True"/>
           <RadioButton x:Name="TabLog" Style="{StaticResource Tab}" GroupName="tab" Content="Activity"/>
+          <RadioButton x:Name="TabStart" Style="{StaticResource Tab}" GroupName="tab" Content="Startup"/>
           <RadioButton x:Name="TabSet" Style="{StaticResource Tab}" GroupName="tab" Content="Settings"/>
         </StackPanel>
-        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,4,0,0">
+        <StackPanel x:Name="Legend" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,4,0,0">
           <Rectangle Width="10" Height="10" Fill="#FF5A26"/><TextBlock Text="In use" Foreground="{StaticResource Dim}" Margin="7,0,16,0"/>
           <Rectangle Width="10" Height="10" Fill="#5A646D"/><TextBlock Text="Cooling" Foreground="{StaticResource Dim}" Margin="7,0,16,0"/>
           <Rectangle Width="10" Height="10" Fill="#4FA3DA"/><TextBlock Text="Idle" Foreground="{StaticResource Dim}" Margin="7,0,16,0"/>
@@ -239,6 +255,17 @@
         </ScrollViewer>
         <ScrollViewer x:Name="PageLog" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
           <StackPanel><TextBlock x:Name="NoLog" Text="Nothing yet. What I do shows up here until you quit, with free RAM before and after." Foreground="{StaticResource Dim}" TextWrapping="Wrap"/><ItemsControl x:Name="Log" ItemTemplate="{StaticResource LogRow}" Focusable="False"/></StackPanel>
+        </ScrollViewer>
+        <ScrollViewer x:Name="PageStart" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
+          <StackPanel>
+            <TextBlock x:Name="StartSum" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" Margin="0,0,14,0"/>
+            <TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,14,12" Text="Switch off what you do not need from the start. It stays installed and opens when you open it. This counts from your next sign-in: what runs now keeps running. The size is about what you get back without it."/>
+            <ItemsControl x:Name="Start" ItemTemplate="{StaticResource StartRow}" Focusable="False"/>
+            <DockPanel Margin="0,6,8,0">
+              <Button x:Name="StartMore" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="14,0,0,0" VerticalAlignment="Center"><TextBlock Text="Windows Settings"/></Button>
+              <TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" VerticalAlignment="Center" Text="Apps from the Microsoft Store and programs set for everyone have their switch in Windows Settings."/>
+            </DockPanel>
+          </StackPanel>
         </ScrollViewer>
         <ScrollViewer x:Name="PageSet" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
           <Grid Margin="0,0,10,0">

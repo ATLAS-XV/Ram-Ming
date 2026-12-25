@@ -7,7 +7,7 @@ $src = $PSScriptRoot
 $net = "$env:windir\Microsoft.NET\Framework64\v4.0.30319"
 $csc = "$net\csc.exe"
 $common = '/nologo', '/optimize+', '/platform:x64', '/codepage:65001', '/utf8output', '/warn:4', '/highentropyva+'
-$lib = 'Core.cs', 'Native.cs', 'Closer.cs', 'Guard.cs' | ForEach-Object { Join-Path $src $_ }
+$lib = 'Core.cs', 'Native.cs', 'Closer.cs', 'Guard.cs', 'Shortcut.cs', 'Startup.cs' | ForEach-Object { Join-Path $src $_ }
 
 $ico = Join-Path $src 'app.ico'   # drawn by make-icon.py
 

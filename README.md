@@ -20,6 +20,7 @@ Ram-Ming watches which apps you are not using. When free RAM gets low, it asks W
 - Compresses idle apps when RAM gets tight. They stay open, and may need a moment when you return
 - Can also close apps that sit forgotten in the background, but only the ones you allow. Until you allow one, it closes nothing by itself
 - Lets you decide for each app: may close, compress only, or never touch
+- Shows what opens by itself when you sign in to Windows and how much RAM it holds, with a switch for each. It is the switch of Windows itself: nothing is deleted
 - Makes room right away when you press RAM IT
 - Lists what it did until you quit, with free RAM before and after
 
@@ -85,7 +86,8 @@ For trying things out, `--demo` shows made-up apps, `--dry` looks at the real on
 | `src/Closer.cs` | Compressing and closing |
 | `src/App.cs` | Start, the icon next to the clock, settings |
 | `src/Shell.cs`, `src/Window.xaml`, `src/Look.cs` | The window |
-| `src/Setup.cs`, `src/Setup.xaml`, `src/Install.cs` | The installer, which also removes it |
+| `src/Startup.cs` | What opens with Windows, and the switch for it |
+| `src/Setup.cs`, `src/Setup.xaml`, `src/Install.cs`, `src/Shortcut.cs` | The installer, which also removes it |
 | `src/Update.cs`, `src/Pack.cs` | New versions, and what changes in an installed Windows package |
 
 ## Privacy

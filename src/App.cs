@@ -41,6 +41,8 @@ namespace RamMing
         public bool Test { get; private set; }
         public string Label { get; private set; }
         public Updater Updates { get; private set; }
+        internal Func<IList<Starter>> Starts;
+        readonly Starters starters = new Starters { NoSwitch = Pack.On ? "Has its switch in Windows Settings" : null }; // what a Windows package writes there, Windows does not see
         readonly System.Windows.Forms.Timer daily = new System.Windows.Forms.Timer { Interval = 2 * 60 * 1000 }; // soon after the start, then once a day
 
         public App(string file, bool test, string label, Guard g, Updater updates, bool hidden)
@@ -55,6 +57,7 @@ namespace RamMing
             daily.Tick += delegate { if (!S.Welcomed) return; daily.Interval = 24 * 60 * 60 * 1000; Updates.Check(true); };
             if (Pack.On) { daily.Start(); Pack.ComeBackAfterUpdate(); }
             guard = g;
+            Starts = starters.Read;
             History = new List<Sample>();
             Log = new List<Happening>();
             guard.S = Settings.Load(file);
@@ -146,6 +149,23 @@ namespace RamMing
         public void MakeRoom() { if (!S.Welcomed) { Reveal(); return; } Post(delegate { guard.MakeRoom(DateTime.UtcNow); }); }
         public void Compress(string key) { Post(delegate { guard.CompressNow(key, DateTime.UtcNow); }); }
         public void Close(string key, bool force, Action<CloseResult> then) { Post(delegate { CloseResult r = guard.CloseNow(key, force, DateTime.UtcNow); Ui(delegate { if (shell != null) then(r); }); }); }
+
+        public IList<Starter> Starting()
+        {
+            try { return Starts(); }
+            catch (Exception ex) { Note(new Happening { Kind = Kind.Problem, Title = "Could not read what opens with Windows", Detail = ex.Message }); return new Starter[0]; }
+        }
+
+        public void Switch(Starter s, bool on)
+        {
+            if (Test) { s.On = on; return; } // nothing real is touched
+            try
+            {
+                starters.Switch(s, on);
+                Note(new Happening { Kind = Kind.Info, Title = s.Name + (on ? " opens with Windows again" : " no longer opens with Windows"), Detail = "From your next sign-in. You can change it back in Startup" });
+            }
+            catch (Exception ex) { Note(new Happening { Kind = Kind.Problem, Title = "Could not change what opens with Windows", Detail = ex.Message }); }
+        }
 
         static string Command { get { return "\"" + Application.ExecutablePath + "\" --tray"; } }
         public bool Boot
@@ -289,7 +309,7 @@ namespace RamMing
                     g = new Guard { Dry = args.Contains("--dry"), Watch = true, Scan = sc.Scan, Fullscreen = () => sc.Fullscreen, Gaming = () => sc.Gaming, Ram = Native.Ram, Store = () => Native.CompressedStore, Close = Closer.Close, Compress = Squeezer.Squeeze, Settle = () => Thread.Sleep(1500) };
                 }
                 App app = new App(file, test, g.Dry ? "test: nothing real is touched" : test && !demo ? "test settings" : "by ATLAS-XV, beta", g, demo ? new Updater(false) { Home = Home() ?? "https://github.com/ATLAS-XV/Ram-Ming" } : new Updater(Pack.On) { Home = Home(), Look = () => Pack.LookForUpdate(), Install = (h, done) => Pack.InstallUpdate(h, done) }, hidden);
-                if (demo) app.History = Demo.Past();
+                if (demo) { app.History = Demo.Past(); IList<Starter> made = Demo.Starting(); app.Starts = () => made; }
                 Control ui = new Control();
                 IntPtr make = ui.Handle;
                 RegisteredWaitHandle w = ThreadPool.RegisterWaitForSingleObject(show, delegate { try { ui.BeginInvoke((Action)app.Reveal); } catch (InvalidOperationException) { } }, null, -1, false);

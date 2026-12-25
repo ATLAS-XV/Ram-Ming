@@ -160,18 +160,19 @@ namespace RamMing
         /// <summary>RAM that holds other programs' compressed memory.</summary>
         public static long CompressedStore;
 
-        static string[] About(string path)
+        /// <summary>The maker and the product of a program.</summary>
+        public static string[] About(string path)
         {
             string[] a;
             if (path == "") return new[] { "", "" };
-            if (about.TryGetValue(path, out a)) return a;
+            lock (about) if (about.TryGetValue(path, out a)) return a; // the guard and the window both ask
             try
             {
                 FileVersionInfo v = FileVersionInfo.GetVersionInfo(path);
                 a = new[] { v.CompanyName ?? "", string.IsNullOrWhiteSpace(v.ProductName) ? v.FileDescription ?? "" : v.ProductName };
             }
             catch (Exception) { a = new[] { "", "" }; }
-            return about[path] = a;
+            lock (about) return about[path] = a;
         }
 
         static int Owner(IntPtr h)

@@ -172,6 +172,61 @@ namespace RamMing
             }
         }
 
+        // ---- what opens with Windows, in a folder and a registry key of its own
+        static void StartupTest(string dir)
+        {
+            string root = Path.Combine(dir, "startup Δοκιμή (1)"), app = Path.Combine(root, "My App", "fake one.exe"), win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            string keys = @"Software\Ram-Ming-test-start-" + Process.GetCurrentProcess().Id, list = keys + @"\Explorer\StartupApproved\Run";
+            Func<string, string[]> about = f => f.Contains("Shield") ? new[] { "NordVPN", "NordVPN" } : f.Contains("Lights") ? new[] { "Corsair", "Lights" } : new[] { "Me", "My App" };
+            Starters t = new Starters { Keys = keys, Folder = Path.Combine(root, "Startup"), Shared = false, About = about };
+            Func<string, Starter> S = n => t.Read().Single(s => s.Entry == n);
+            Func<string, byte[]> Raw = n => { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(list)) return k == null ? null : k.GetValue(n) as byte[]; };
+            try
+            {
+                Ok(t.Read().Count == 0, "nothing opens with Windows: an empty list, no error");
+                foreach (string f in new[] { app, Path.Combine(root, "Shield", "vpn.exe"), Path.Combine(root, "Lights", "rgb.exe") }) { Directory.CreateDirectory(Path.GetDirectoryName(f)); File.Copy(Path.Combine(dir, "Fake.exe"), f, true); }
+                Directory.CreateDirectory(t.Folder);
+                File.WriteAllText(Path.Combine(t.Folder, "desktop.ini"), "x");
+                Shortcut.Write(Path.Combine(t.Folder, "Σύνδεσμος.lnk"), app, "x");
+                Dictionary<string, string> run = new Dictionary<string, string> {
+                    { "quoted", "\"" + app + "\" --hidden -x \"a b\"" }, { "bare", app + " --hidden" }, { "gone", "\"C:\\not here\\old.exe\" -a" }, { "shield", "\"" + Path.Combine(root, "Shield", "vpn.exe") + "\"" },
+                    { "lights", "\"" + Path.Combine(root, "Lights", "rgb.exe") + "\"" }, { "helper", win + "\\System32\\rundll32.exe some.dll,Start" }, { "part", win + "\\System32\\taskhostw.exe" }, { "far", "\\\\no-such-pc\\share\\x.exe -a" }, { "Ram-Ming", "\"C:\\x\\Ram-Ming.exe\" --tray" }, { "empty", "" } };
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(keys + @"\Run")) foreach (var r in run) k.SetValue(r.Key, r.Value);
+
+                Stopwatch sw = Stopwatch.StartNew();
+                Ok(string.Join(" ", t.Read().Select(s => s.Entry).OrderBy(s => s, StringComparer.Ordinal)) == "bare far gone helper lights part quoted shield Σύνδεσμος.lnk" && sw.ElapsedMilliseconds < 3000, "lists what opens with Windows, but not itself, and does not wait for another computer");
+                Ok(S("quoted").File == app && S("bare").File == app && S("Σύνδεσμος.lnk").File == app, "finds the program in a command with or without quotation marks, and behind a shortcut");
+                Ok(S("quoted").Name == "My App" && S("quoted").Key == S("Σύνδεσμος.lnk").Key && S("quoted").On && S("quoted").Why == null, "names it as the list of apps does, and lets you switch it");
+                Ok(S("gone").Gone && !S("quoted").Gone && !S("far").Gone && S("gone").Why == null, "sees that a program is gone");
+                Ok(S("shield").Why == "Security" && S("part").Why == "Part of Windows" && S("helper").Why == null && S("helper").Name == "helper", "no switch for security and Windows, but one for a program that Windows only carries");
+                Ok(S("lights").Why == null && S("lights").Miss != "", "says what you go without when it is for your hardware");
+
+                t.Switch(S("quoted"), false);
+                byte[] off = Raw("quoted");
+                Ok(!S("quoted").On && off.Length == 12 && off[0] == 3 && Math.Abs((DateTime.UtcNow - DateTime.FromFileTimeUtc(BitConverter.ToInt64(off, 4))).TotalMinutes) < 1, "switches off the way Windows does");
+                Ok(S("bare").On && S("lights").On && Raw("bare") == null, "and only that one");
+                t.Switch(S("quoted"), true);
+                Ok(S("quoted").On && Raw("quoted").SequenceEqual(new byte[] { 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }), "and on again, as if nothing happened");
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(list)) { k.SetValue("bare", new byte[] { 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }); k.SetValue("lights", "nonsense"); }
+                t.Switch(S("bare"), false);
+                Ok(Raw("bare")[0] == 7 && !S("bare").On && S("lights").On, "keeps what else Windows noted there, and is not upset by nonsense");
+                t.Switch(S("Σύνδεσμος.lnk"), false);
+                Ok(!S("Σύνδεσμος.lnk").On && File.Exists(Path.Combine(t.Folder, "Σύνδεσμος.lnk")), "a shortcut stays where it is, only switched off");
+                bool refused = false;
+                try { t.Switch(S("shield"), false); } catch (InvalidOperationException) { refused = true; }
+                Ok(refused && Raw("shield") == null && S("shield").On, "security cannot be switched off from here, whatever asks for it");
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(keys + @"\Run")) Ok(k.GetValueNames().Length == run.Count && run.All(r => (string)k.GetValue(r.Key) == r.Value), "never changes or deletes the command itself");
+                Ok(new Starters { Keys = keys, Folder = t.Folder, Shared = false, About = about, NoSwitch = "elsewhere" }.Read().All(s => s.Why != null), "as a Store app it only shows them");
+                List<Starter> real = new Starters().Read();
+                Ok(real.Where(s => s.Why == null).All(s => s.Entry != "Ram-Ming" && s.List != "Run32"), "reads the list of this computer, " + real.Count + " programs, changing nothing");
+            }
+            finally
+            {
+                Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(keys, false);
+                if (Directory.Exists(root)) Directory.Delete(root, true);
+            }
+        }
+
         // ---- hours of behaviour in the pretend computer
         static void PlanTest()
         {
@@ -457,6 +512,7 @@ namespace RamMing
             {
                 RulesTest(); PlanTest(); AutomaticTest(); LearnTest(); ButtonTest(dir); UpdateTest();
                 InstallTest(dir);
+                StartupTest(dir);
                 if (!a.Contains("silent")) LiveTest(dir);
             }
             catch (Exception ex) { Ok(false, "stopped: " + ex); }

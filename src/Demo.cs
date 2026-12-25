@@ -30,6 +30,19 @@ namespace RamMing
             return past;
         }
 
+        /// <summary>What opens with Windows on the made-up computer.</summary>
+        public static List<Starter> Starting()
+        {
+            return new List<Starter> {
+                new Starter { Name = "Game launcher", Key = "launcher", File = "glyph:\uE7FC", Miss = "no game updates until you open it" },
+                new Starter { Name = "Team chat", Key = "chat", File = "glyph:\uE8BD", Miss = "no messages or calls until you open it" },
+                new Starter { Name = "Cloud sync", Key = "sync", File = "glyph:\uE753", Miss = "your files do not sync until you open it" },
+                new Starter { Name = "Music", Key = "music", File = "glyph:\uE8D6", On = false },
+                new Starter { Name = "Old printer helper", Gone = true },
+                new Starter { Name = "Virus guard", File = "glyph:\uE774", Why = "Security" },
+                new Starter { Name = "Sound driver", Why = "Part of Windows" } };
+        }
+
         public static Guard Guard()
         {
             List<AppGroup> apps = new List<AppGroup> {

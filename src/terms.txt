@@ -1,5 +1,5 @@
 # Ram-Ming licence and terms
-Version 3, 25 December 2026
+Version 4, 25 December 2026
 
 Ram-Ming is made by ATLAS-XV. It is free and open source. This text says what you may do with it, and what to know before you turn it on. If you do not accept it, choose Quit and delete Ram-Ming.
 
@@ -12,11 +12,13 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 # 2. What Ram-Ming does
 It asks Windows to compress the memory of apps you are not using. It can also close apps in the background, but only the ones you allow: game launchers if you switched that on, and each app you set to "May close" or choose to close yourself. You can change these choices, or switch automatic mode off, at any time.
+On the page Startup it shows which programs open with Windows. It switches one of them off, or on again, only when you press its switch. It uses the switch that Windows itself has for this, and deletes nothing.
 
 # 3. What to know before you turn it on
 - Ram-Ming cannot see whether an app has unsaved work. It can also be wrong about whether an app is idle or has an open window.
 - A compressed app may need a moment when you return to it.
 - An app that is closed stops what it was doing, such as downloads, syncing, calls and messages. Work you did not save in it may be lost.
+- A program that no longer opens with Windows does not sync, update or receive anything until you open it. What you switched stays that way when you remove Ram-Ming. You can change it in Windows Settings, Apps, Startup.
 - An app is asked to close, as when Windows shuts down. If it agrees but is still there a few seconds later, it is ended. A few Windows extras, such as Widgets, are ended at once.
 - "Force it to close" ends an app at once. Anything unsaved in it is lost.
 - This is a beta and can contain mistakes.

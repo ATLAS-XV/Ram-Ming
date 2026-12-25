@@ -48,7 +48,8 @@ namespace RamMing
         /// Roughly what closing frees: everything in RAM, plus the part Windows keeps compressed.
         /// About a third is a cautious guess; compressed data measured at half its size, and some of it is on disk.
         /// </summary>
-        public long Gain { get { return Ram + Math.Max(0, Reserved - Ram) * 3 / 10; } }
+        public long Gain { get { return Freed(Ram, Reserved); } }
+        public static long Freed(long ram, long reserved) { return ram + Math.Max(0, reserved - ram) * 3 / 10; }
 
         /// <summary>The program's own first process, for its icon.</summary>
         public string MainPath
@@ -256,7 +257,7 @@ namespace RamMing
         public Pace Pace = Pace.Balanced;
         public bool Auto, Notify = true; // Auto stays off until the user accepts the terms and says yes
         /// <summary>Raise this when terms.txt changes in substance: everyone is asked again before anything happens.</summary>
-        public const int TermsNow = 3;
+        public const int TermsNow = 4;
         public int Terms; // the version that was accepted, 0 for none
         public string AcceptedOn = ""; // the day, as 2026-12-25
         public bool Welcomed { get { return Terms >= TermsNow; } set { Terms = value ? TermsNow : 0; AcceptedOn = value ? DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : ""; } }
