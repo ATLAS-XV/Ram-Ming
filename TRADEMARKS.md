@@ -18,8 +18,12 @@ The [MIT licence](LICENSE) covers the code. It does not give permission to use t
 - Use the name or logo in a way that suggests ATLAS-XV made, approved or supports your product
 - Register the name, or one that is easy to confuse with it, as a trademark, domain, account or app name
 
-## Official source
+## Official sources
 
-The only official source of Ram-Ming is https://github.com/ATLAS-XV/Ram-Ming
+Only these are official:
+
+- Code and downloads: https://github.com/ATLAS-XV/Ram-Ming
+- Website: https://ram-ming.github.io
+- GitHub organization: https://github.com/ram-ming
 
 Questions about the name? Open an [issue](https://github.com/ATLAS-XV/Ram-Ming/issues).

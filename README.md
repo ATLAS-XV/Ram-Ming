@@ -4,6 +4,8 @@
 
 A free, open source RAM guard for Windows 11, by ATLAS-XV. This is a beta.
 
+Try the RAM IT button in your browser: [ram-ming.github.io](https://ram-ming.github.io/)
+
 [<img src="pictures/download.png" width="320" alt="Download Ram-Ming: installer for Windows 11, free">](https://github.com/ATLAS-XV/Ram-Ming/releases/latest/download/Ram-Ming-Setup.exe)
 
 ![The Ram-Ming window: all of your RAM as one live map, with a list of apps below it](pictures/main.png)
@@ -97,5 +99,7 @@ Found a mistake? Open an [issue](https://github.com/ATLAS-XV/Ram-Ming/issues). E
 ## Licence
 
 [MIT](LICENSE), Copyright (c) 2026 ATLAS-XV. You may use, copy, change and share Ram-Ming if the notice stays with it. It comes as is, without warranty.
+
+The licence covers the code, not the name Ram-Ming or its logo. If you publish a changed version, give it a name and an icon of its own: see [TRADEMARKS.md](TRADEMARKS.md).
 
 The code and the picture of the ships were made with the help of AI tools. Ram-Ming is not from Microsoft and not approved by it. Windows is a trademark of Microsoft.
