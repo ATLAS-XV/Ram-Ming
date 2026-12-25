@@ -1,0 +1,31 @@
+# Ram-Ming privacy policy
+Version 3, 25 December 2026
+
+Ram-Ming keeps what it sees on your PC. It makes no connection to the internet and sends nothing to ATLAS-XV, who made it, or to anyone else. There is no account, no advertising and no tracking.
+
+# What it looks at on your PC
+To find apps that sit idle, Ram-Ming reads which programs are running, their names, makers and file locations, how much memory, processor and network they use, whether they play sound, whether they have a window and which one is in front. It does not read what is inside your files, windows, messages or network traffic.
+
+# How it is used and how long it is kept
+It is used only on your PC, to show you where your RAM goes and to decide what to compress or close. It stays in memory while Ram-Ming runs and is gone when you quit.
+
+# What it saves
+Your settings are saved in a small file in your own Windows user folder, AppData\Local\Ram-Ming: the pace, your switches, the version of the terms you accepted and when, and your choice for each app you changed. Other people who use the PC with their own ordinary account cannot open it.
+
+# Your control
+Ram-Ming looks at nothing until you accept its terms. You can change your choices in the app at any time. Quit stops Ram-Ming from looking at anything. If you installed it, remove it in Windows Settings, Apps, Installed apps: it asks whether your settings go too. If you only extracted it, switch off Start with Windows in its Settings, choose Quit, and delete Ram-Ming and the folder above.
+
+# GitHub
+The button Open page in Settings opens the GitHub page of Ram-Ming in your browser. From there on, and when you download it, the privacy statement of GitHub applies. What you write on that page is public: leave out anything you do not want others to see.
+
+# Error reports from Windows
+Depending on your Windows settings, Windows may send crash reports to Microsoft. ATLAS-XV does not get them.
+
+# Your rights
+ATLAS-XV holds no data about you from Ram-Ming. If you wrote on the GitHub page, you can change or delete what you wrote there, or ask on the page for it to be removed. You can also complain to the data protection authority of your country.
+
+# Changes
+If this policy changes, the new text comes with a new version, with a new date.
+
+# Changed copies
+This policy is about the Ram-Ming that ATLAS-XV publishes. Others may change the program and pass it on. Such a copy may behave differently.

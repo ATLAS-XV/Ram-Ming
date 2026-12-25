@@ -1,0 +1,51 @@
+# Ram-Ming licence and terms
+Version 3, 25 December 2026
+
+Ram-Ming is made by ATLAS-XV. It is free and open source. This text says what you may do with it, and what to know before you turn it on. If you do not accept it, choose Quit and delete Ram-Ming.
+
+# 1. Licence
+Ram-Ming is under the MIT licence. In short: you may use it, copy it, change it and pass it on, for any purpose, if this notice stays with it. If another part of this text seems to limit that, the MIT licence counts.
+MIT License. Copyright (c) 2026 ATLAS-XV
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+# 2. What Ram-Ming does
+It asks Windows to compress the memory of apps you are not using. It can also close apps in the background, but only the ones you allow: game launchers if you switched that on, and each app you set to "May close" or choose to close yourself. You can change these choices, or switch automatic mode off, at any time.
+
+# 3. What to know before you turn it on
+- Ram-Ming cannot see whether an app has unsaved work. It can also be wrong about whether an app is idle or has an open window.
+- A compressed app may need a moment when you return to it.
+- An app that is closed stops what it was doing, such as downloads, syncing, calls and messages. Work you did not save in it may be lost.
+- An app is asked to close, as when Windows shuts down. If it agrees but is still there a few seconds later, it is ended. A few Windows extras, such as Widgets, are ended at once.
+- "Force it to close" ends an app at once. Anything unsaved in it is lost.
+- This is a beta and can contain mistakes.
+- It can help when RAM is short. There is no promise of a certain amount of free RAM or a faster computer.
+
+# 4. Your part
+- Use it on a computer that is yours or that you are allowed to manage. On a computer from work or school, ask first.
+- If you are not an adult where you live, ask a parent or guardian first.
+- Save your work often and keep copies of files that matter to you.
+- Allow an app to be closed only if you can do without it running.
+- Other apps and games can have their own rules about programs that act on them. Check those rules, and choose "Never touch" where they do not allow it.
+- Do not rely on it where an interruption could harm people or property, such as on medical, safety or production systems.
+
+# 5. Warranty and liability
+Ram-Ming is a gift: nobody pays for it, and there is no contract for support. As far as the law allows, ATLAS-XV gives no warranty and is not liable for damage that comes from using it or from not being able to use it. That includes lost data or unsaved work, interrupted downloads, calls or games, and an account that another company limits or closes.
+Neither this text nor the MIT licence limits liability that the law does not allow to be limited, such as for intent, gross negligence, fraud, death or personal injury. Rights that the law of your country gives you as a consumer stay as they are.
+
+# 6. New versions and other copies
+New versions appear on the GitHub page of ATLAS-XV. Work on Ram-Ming may stop at any time. If this text changes in substance, the new version shows it and asks again before it does anything.
+Anyone may change Ram-Ming and pass it on. A copy from somewhere else may not be what ATLAS-XV made.
+
+# 7. Help, and rights of others
+Questions and problems go to the GitHub page. An answer or a fix is not promised. If you believe that something in Ram-Ming goes against your rights, write there and say what it is, so that it can be checked and put right.
+
+# 8. Other companies
+Ram-Ming is not from Microsoft or GitHub and not approved by them. Windows is a trademark of Microsoft. The names and icons of other apps that you see in Ram-Ming come from your own computer, belong to their owners, and are shown only so that you can recognise the app.
+
+# 9. What is inside
+Ram-Ming contains no libraries, fonts or code packages from other companies. It uses the .NET Framework and the fonts that are already part of your Windows. The code and the picture of the ships were made with the help of AI tools. The picture shows no real event.
+
+# 10. If a part does not hold
+If one part of this text is not valid where you live, the rest still applies.

@@ -1,0 +1,300 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:a="clr-namespace:RamMing;assembly=Ram-Ming"
+        Title="Ram-Ming" Width="1080" Height="720" MinWidth="900" MinHeight="620"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
+        Background="#0D1115" Foreground="#F2F5F7" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Ideal">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+  <Window.Resources>
+    <SolidColorBrush x:Key="Ink" Color="#F2F5F7"/>
+    <SolidColorBrush x:Key="Dim" Color="#9AA8B5"/>
+    <SolidColorBrush x:Key="Plate" Color="#151B21"/>
+    <SolidColorBrush x:Key="Raised" Color="#222B34"/>
+    <SolidColorBrush x:Key="Line" Color="#2C3742"/>
+    <SolidColorBrush x:Key="Hot" Color="#FF5A26"/>
+    <FontFamily x:Key="Steel">Bahnschrift, Segoe UI</FontFamily>
+    <FontFamily x:Key="Glyph">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <Style x:Key="Focus"><Setter Property="Control.Template"><Setter.Value>
+      <ControlTemplate><Rectangle Margin="-3" Stroke="#F2F5F7" StrokeThickness="2"/></ControlTemplate></Setter.Value></Setter></Style>
+
+    <Style x:Key="Head" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource Steel}"/><Setter Property="FontStretch" Value="Condensed"/><Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+
+    <!-- The one loud button -->
+    <Style x:Key="Main" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#160A05"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <a:Plate x:Name="p" Fill="{StaticResource Hot}" Cut="16"><ContentPresenter Margin="20,12,20,12" VerticalAlignment="Center"/></a:Plate>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="p" Property="Fill" Value="#FF7A4D"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="p" Property="Fill" Value="#E8420F"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="p" Property="Fill" Value="#222B34"/><Setter Property="Foreground" Value="#9AA8B5"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style x:Key="Quiet" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <a:Plate x:Name="p" Fill="{StaticResource Raised}" Cut="8"><ContentPresenter Margin="14,7,14,8" HorizontalAlignment="Center" VerticalAlignment="Center"/></a:Plate>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="p" Property="Fill" Value="#33404C"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="#6F7D89"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style x:Key="Link" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#8CC8EE"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border Background="Transparent" Padding="0,3,0,3"><TextBlock x:Name="t" Text="{TemplateBinding Content}" TextDecorations="Underline"/></Border>
+          <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#F2F5F7"/></Trigger></ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style x:Key="Caption" TargetType="Button">
+      <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="FontFamily" Value="{StaticResource Glyph}"/><Setter Property="FontSize" Value="10"/><Setter Property="Foreground" Value="{StaticResource Dim}"/><Setter Property="Width" Value="46"/><Setter Property="Height" Value="34"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="b" Background="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+          <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#222B34"/><Setter Property="Foreground" Value="#F2F5F7"/></Trigger></ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <!-- On and off, as a lever -->
+    <Style TargetType="CheckBox">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <Grid Background="Transparent">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <ContentPresenter VerticalAlignment="Center" Margin="0,0,14,0"/>
+            <a:Plate x:Name="t" Grid.Column="1" Width="44" Height="22" Cut="6" Fill="#33404C" VerticalAlignment="Center">
+              <a:Plate x:Name="k" Width="18" Height="16" Cut="4" Fill="#9AA8B5" HorizontalAlignment="Left" Margin="3,0,3,0" VerticalAlignment="Center"/>
+            </a:Plate>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True"><Setter TargetName="t" Property="Fill" Value="{StaticResource Hot}"/><Setter TargetName="k" Property="Fill" Value="#160A05"/><Setter TargetName="k" Property="HorizontalAlignment" Value="Right"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style x:Key="Tab" TargetType="RadioButton">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="{StaticResource Dim}"/>
+      <Setter Property="FontFamily" Value="{StaticResource Steel}"/><Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontStretch" Value="SemiCondensed"/><Setter Property="Margin" Value="0,0,26,0"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <StackPanel Background="Transparent"><ContentPresenter Margin="0,4,0,6"/><Rectangle x:Name="u" Height="3" Fill="Transparent"/></StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#F2F5F7"/></Trigger>
+            <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="#F2F5F7"/><Setter TargetName="u" Property="Fill" Value="{StaticResource Hot}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style x:Key="Choice" TargetType="RadioButton">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="Margin" Value="0,0,0,6"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <a:Plate x:Name="p" Fill="{StaticResource Plate}" Cut="10">
+            <DockPanel Margin="14,10,14,11"><a:Plate x:Name="m" Width="12" Height="12" Cut="4" Fill="#33404C" Margin="0,4,14,0" VerticalAlignment="Top"/><ContentPresenter/></DockPanel>
+          </a:Plate>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="p" Property="Fill" Value="#1C242C"/></Trigger>
+            <Trigger Property="IsChecked" Value="True"><Setter TargetName="m" Property="Fill" Value="{StaticResource Hot}"/><Setter TargetName="p" Property="Fill" Value="#222B34"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="ToolTip">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToolTip">
+        <Border Background="#2A343E" BorderBrush="#4B5866" BorderThickness="1" Padding="10,7,10,8" MaxWidth="320"><ContentPresenter/></Border></ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="ContextMenu">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="FontSize" Value="13"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContextMenu">
+        <Border Background="#1C242C" BorderBrush="#4B5866" BorderThickness="1" Padding="0,5,0,5"><StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/></Border></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="MenuItem">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem">
+        <Border x:Name="b" Background="Transparent" Padding="12,7,22,8">
+          <DockPanel><a:Plate x:Name="m" Width="10" Height="10" Cut="3" Fill="Transparent" Margin="0,0,12,0" VerticalAlignment="Center"/><ContentPresenter ContentSource="Header"/></DockPanel></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="b" Property="Background" Value="#33404C"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="m" Property="Fill" Value="{StaticResource Hot}"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="#8794A0"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="10"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+        <Track x:Name="PART_Track" IsDirectionReversed="True">
+          <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+          <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+          <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Rectangle x:Name="r" Fill="#33404C" Margin="4,0,0,0"/>
+            <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="r" Property="Fill" Value="#5A6875"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+        </Track></ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <DataTemplate x:Key="AppRow">
+      <a:Plate Fill="{StaticResource Plate}" Cut="10" Margin="0,0,8,5">
+        <Grid Margin="14,9,10,10">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition/><ColumnDefinition Width="86"/><ColumnDefinition Width="168"/></Grid.ColumnDefinitions>
+          <Image Source="{Binding Icon}" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <StackPanel Grid.Column="1" Margin="14,0,10,0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
+            <DockPanel Margin="0,2,0,0">
+              <Rectangle Width="8" Height="8" Fill="{Binding Heat}" Margin="0,1,7,0"/>
+              <TextBlock Text="{Binding Status}" Foreground="{StaticResource Dim}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}"/>
+            </DockPanel>
+          </StackPanel>
+          <TextBlock Grid.Column="2" Text="{Binding Ram}" FontFamily="{StaticResource Steel}" FontStretch="SemiCondensed" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+          <Button Grid.Column="3" Style="{StaticResource Quiet}" Tag="{Binding Key}" Margin="16,0,0,0" AutomationProperties.Name="{Binding MenuName}">
+            <DockPanel LastChildFill="True"><TextBlock DockPanel.Dock="Right" Text="&#xE70D;" FontFamily="{StaticResource Glyph}" FontSize="9" Margin="10,2,0,0" VerticalAlignment="Center" Foreground="{StaticResource Dim}"/><TextBlock Text="{Binding Mode}" MinWidth="98"/></DockPanel>
+          </Button>
+        </Grid>
+      </a:Plate>
+    </DataTemplate>
+
+    <DataTemplate x:Key="LogRow">
+      <Grid Margin="0,0,14,14">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="46"/><ColumnDefinition Width="22"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <TextBlock Text="{Binding Time}" Foreground="{StaticResource Dim}"/>
+        <TextBlock Grid.Column="1" Text="{Binding Glyph}" FontFamily="{StaticResource Glyph}" Foreground="{Binding Color}" FontSize="13" Margin="0,2,0,0"/>
+        <StackPanel Grid.Column="2"><TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Text="{Binding Detail}" Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,1,0,0"/></StackPanel>
+      </Grid>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid>
+    <Grid x:Name="Main" Margin="22,0,22,18">
+      <Grid.RowDefinitions><RowDefinition Height="44"/><RowDefinition/></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="312"/><ColumnDefinition Width="26"/><ColumnDefinition/></Grid.ColumnDefinitions>
+
+      <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,-22,0">
+        <Button x:Name="Min" Style="{StaticResource Caption}" Content="&#xE921;" AutomationProperties.Name="Minimize"/>
+        <Button x:Name="Max" Style="{StaticResource Caption}" Content="&#xE922;" AutomationProperties.Name="Maximize"/>
+        <Button x:Name="Hide" Style="{StaticResource Caption}" Content="&#xE8BB;" ToolTip="Close the window. Ram-Ming keeps working next to the clock." AutomationProperties.Name="Close the window"/>
+      </StackPanel>
+
+      <Grid Grid.RowSpan="2" Margin="0,14,0,0">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
+          <Image x:Name="Logo" Height="72" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Ram-Ming logo: one warship ramming another"/>
+          <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource Head}" FontSize="38" LineHeight="38" LineStackingStrategy="BlockLineHeight" Text="RAM-MING"/>
+            <TextBlock x:Name="Caption" Foreground="{StaticResource Dim}"/>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Row="1" Orientation="Horizontal">
+          <TextBlock x:Name="Free" Style="{StaticResource Head}" FontSize="84" LineHeight="76" LineStackingStrategy="BlockLineHeight" Text="0.0"/>
+          <StackPanel VerticalAlignment="Bottom" Margin="12,0,0,8">
+            <TextBlock Style="{StaticResource Head}" FontSize="24" Text="GB FREE"/>
+            <TextBlock x:Name="Total" Foreground="{StaticResource Dim}" Text="of 0.0 GB"/>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Row="2" Margin="0,12,0,14" MinHeight="64">
+          <StackPanel Orientation="Horizontal"><TextBlock x:Name="StateGlyph" FontFamily="{StaticResource Glyph}" FontSize="15" Margin="0,2,8,0"/><TextBlock x:Name="State" FontWeight="SemiBold" FontSize="15"/></StackPanel>
+          <TextBlock x:Name="Next" Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+        </StackPanel>
+        <Button x:Name="Ram" Grid.Row="5" AutomationProperties.Name="Ram it: compress idle apps now, and close the ones you allowed" Style="{StaticResource Main}">
+          <StackPanel><TextBlock Style="{StaticResource Head}" FontSize="32" Text="RAM IT"/><TextBlock x:Name="RamWhat" Text="" FontWeight="SemiBold" TextWrapping="Wrap"/></StackPanel>
+        </Button>
+        <DockPanel Grid.Row="3" Margin="0,0,0,20"><TextBlock DockPanel.Dock="Top" Text="Free RAM, last hour" Foreground="{StaticResource Dim}" Margin="0,0,0,6"/><a:Hour x:Name="Hour"/></DockPanel>
+        <CheckBox x:Name="Auto" Grid.Row="4" AutomationProperties.Name="Automatic" Margin="0,0,0,18">
+          <StackPanel><TextBlock Text="Automatic" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Watches idle apps and acts by itself" Foreground="{StaticResource Dim}"/></StackPanel>
+        </CheckBox>
+      </Grid>
+
+      <Grid Grid.Row="1" Grid.Column="2">
+        <Grid.RowDefinitions><RowDefinition Height="1.05*"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <a:Map x:Name="Map" Margin="0,2,0,0"/>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,14,0,10">
+          <RadioButton x:Name="TabApps" Style="{StaticResource Tab}" GroupName="tab" Content="Apps" IsChecked="True"/>
+          <RadioButton x:Name="TabLog" Style="{StaticResource Tab}" GroupName="tab" Content="Activity"/>
+          <RadioButton x:Name="TabSet" Style="{StaticResource Tab}" GroupName="tab" Content="Settings"/>
+        </StackPanel>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,4,0,0">
+          <Rectangle Width="10" Height="10" Fill="#FF5A26"/><TextBlock Text="In use" Foreground="{StaticResource Dim}" Margin="7,0,16,0"/>
+          <Rectangle Width="10" Height="10" Fill="#5A646D"/><TextBlock Text="Cooling" Foreground="{StaticResource Dim}" Margin="7,0,16,0"/>
+          <Rectangle Width="10" Height="10" Fill="#4FA3DA"/><TextBlock Text="Idle" Foreground="{StaticResource Dim}" Margin="7,0,16,0"/>
+          <Rectangle Width="10" Height="10" Fill="#2C3742"/><TextBlock Text="Packed" Foreground="{StaticResource Dim}" Margin="7,0,0,0"/>
+        </StackPanel>
+        <ScrollViewer x:Name="PageApps" Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False">
+          <StackPanel><ItemsControl x:Name="Apps" ItemTemplate="{StaticResource AppRow}" Focusable="False"/>
+            <TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,6,14,0" Text="Windows, drivers, running games it recognizes, and the security, anti-cheat and accessibility apps it knows are left alone, so they are not listed. For anything else choose Never touch."/></StackPanel>
+        </ScrollViewer>
+        <ScrollViewer x:Name="PageLog" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
+          <StackPanel><TextBlock x:Name="NoLog" Text="Nothing yet. What I do shows up here until you quit, with free RAM before and after." Foreground="{StaticResource Dim}" TextWrapping="Wrap"/><ItemsControl x:Name="Log" ItemTemplate="{StaticResource LogRow}" Focusable="False"/></StackPanel>
+        </ScrollViewer>
+        <ScrollViewer x:Name="PageSet" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
+          <Grid Margin="0,0,10,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="28"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel>
+              <RadioButton x:Name="Gentle" Style="{StaticResource Choice}" GroupName="pace"><StackPanel><TextBlock Text="Gentle" FontWeight="SemiBold" FontSize="14"/><TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Text="Acts only when RAM is really tight"/></StackPanel></RadioButton>
+              <RadioButton x:Name="Balanced" Style="{StaticResource Choice}" GroupName="pace"><StackPanel><TextBlock Text="Balanced" FontWeight="SemiBold" FontSize="14"/><TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Text="Leaves everything alone while there is room"/></StackPanel></RadioButton>
+              <RadioButton x:Name="Eager" Style="{StaticResource Choice}" GroupName="pace"><StackPanel><TextBlock Text="Ramming speed" FontWeight="SemiBold" FontSize="14"/><TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Text="Hits idle apps early. They need a moment when you return"/></StackPanel></RadioButton>
+              <CheckBox x:Name="Launchers" AutomationProperties.Name="Close forgotten game launchers" Margin="0,12,0,4"><StackPanel><TextBlock Text="Close forgotten game launchers" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="When RAM is tight or you press RAM IT. Their downloads stop. A choice you made for one app counts first" TextWrapping="Wrap" Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <CheckBox x:Name="Boot" AutomationProperties.Name="Start with Windows" Margin="0,8,0,18"><StackPanel><TextBlock Text="Start with Windows" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="Runs hidden, next to the clock" Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
+              <CheckBox x:Name="Notify" AutomationProperties.Name="Notifications"><StackPanel><TextBlock Text="Notifications" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="When an app is closed or an update is ready" TextWrapping="Wrap" Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
+              <DockPanel Margin="0,18,0,0">
+                <Button x:Name="Update" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="14,0,0,0" VerticalAlignment="Center"><TextBlock x:Name="UpdateButton"/></Button>
+                <StackPanel><TextBlock Text="Updates" FontWeight="SemiBold" FontSize="14"/><TextBlock x:Name="UpdateText" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/></StackPanel>
+              </DockPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                <Button x:Name="Terms" Style="{StaticResource Link}" Content="Licence and terms"/><Button x:Name="Privacy" Style="{StaticResource Link}" Content="Privacy policy" Margin="22,0,0,0"/>
+              </StackPanel>
+              <TextBlock x:Name="About" Foreground="{StaticResource Dim}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Grid>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+
+    <Grid x:Name="Ask" Background="#E60D1115" Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True" KeyboardNavigation.TabNavigation="Cycle">
+      <a:Plate Fill="#1C242C" Cut="24" Width="500" Margin="0,12,0,12" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <ScrollViewer Margin="0,24,0,24" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="34,6,34,6">
+          <DockPanel><Image x:Name="AskLogo" Height="150" Margin="0,0,24,8" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock x:Name="AskTitle" Style="{StaticResource Head}" FontSize="36" TextWrapping="Wrap" VerticalAlignment="Center"/></DockPanel>
+          <TextBlock x:Name="AskText" FontSize="14" LineHeight="21" TextWrapping="Wrap" Margin="0,12,0,0"/>
+          <CheckBox x:Name="AskLaunchers" AutomationProperties.Name="Close forgotten game launchers" Margin="0,18,0,0"><StackPanel><TextBlock Text="Close forgotten game launchers" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="When RAM is tight or you press RAM IT. Their downloads stop." TextWrapping="Wrap" Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
+          <CheckBox x:Name="AskBoot" AutomationProperties.Name="Start with Windows" Margin="0,14,0,0" IsChecked="True"><StackPanel><TextBlock Text="Start with Windows" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="Runs hidden, next to the clock. You never have to open it." Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
+          <StackPanel x:Name="AskLegal" Margin="0,18,0,0">
+            <TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Text="Free and open source, by ATLAS-XV. This is a beta: save your work often. Accept means that you agree to the terms. The privacy policy says what Ram-Ming looks at."/>
+            <StackPanel Orientation="Horizontal"><Button x:Name="AskTerms" Style="{StaticResource Link}" Content="Licence and terms"/><Button x:Name="AskPrivacy" Style="{StaticResource Link}" Content="Privacy policy" Margin="22,0,0,0"/></StackPanel>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+            <Button x:Name="AskYes" Style="{StaticResource Main}" Margin="0,0,12,0"><TextBlock x:Name="AskYesText" FontWeight="SemiBold" FontSize="15"/></Button>
+            <Button x:Name="AskNo" Style="{StaticResource Quiet}"><TextBlock x:Name="AskNoText" FontSize="15" Margin="6,0,6,0"/></Button>
+            <Button x:Name="AskQuit" Style="{StaticResource Quiet}" Margin="12,0,0,0"><TextBlock Text="Quit" FontSize="15" Margin="6,0,6,0"/></Button>
+          </StackPanel>
+        </StackPanel></ScrollViewer>
+      </a:Plate>
+    </Grid>
+
+    <Grid x:Name="Read" Background="#E60D1115" Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True" KeyboardNavigation.TabNavigation="Cycle">
+      <a:Plate Fill="#1C242C" Cut="24" MaxWidth="700" Margin="40,30,40,30">
+        <DockPanel Margin="34,28,24,28">
+          <TextBlock x:Name="ReadTitle" DockPanel.Dock="Top" Style="{StaticResource Head}" FontSize="32" TextWrapping="Wrap" Margin="0,0,0,10"/>
+          <Button x:Name="ReadDone" DockPanel.Dock="Bottom" Style="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="0,18,0,0"><TextBlock Text="Back" FontSize="15" Margin="10,0,10,0"/></Button>
+          <ScrollViewer x:Name="ReadScroll" VerticalScrollBarVisibility="Auto" Focusable="True" FocusVisualStyle="{x:Null}"><StackPanel x:Name="ReadPage"/></ScrollViewer>
+        </DockPanel>
+      </a:Plate>
+    </Grid>
+  </Grid>
+</Window>

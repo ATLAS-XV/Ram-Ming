@@ -1,0 +1,34 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:a="clr-namespace:RamMing;assembly=Ram-Ming-Setup"
+        Title="Ram-Ming Setup" Width="560" SizeToContent="Height" MinHeight="320"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanMinimize"
+        Background="#0D1115" Foreground="#F2F5F7" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Ideal">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="44" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+  <!--styles: the same as in Window.xaml, put here at the start-->
+  <Grid>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+      <Button x:Name="Min" Style="{StaticResource Caption}" Content="&#xE921;" AutomationProperties.Name="Minimize"/>
+      <Button x:Name="Shut" Style="{StaticResource Caption}" Content="&#xE8BB;" AutomationProperties.Name="Close the window"/>
+    </StackPanel>
+    <StackPanel Margin="34,30,34,32">
+      <DockPanel>
+        <Image x:Name="Logo" Width="96" Height="96" Margin="0,0,22,0" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Ram-Ming icon: a RAM stick"/>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock x:Name="Heading" Style="{StaticResource Head}" FontSize="36" TextWrapping="Wrap"/>
+          <TextBlock x:Name="Sub" Foreground="{StaticResource Dim}" Margin="0,2,0,0"/>
+        </StackPanel>
+      </DockPanel>
+      <TextBlock x:Name="Body" FontSize="14" LineHeight="21" TextWrapping="Wrap" Margin="0,20,0,0" AutomationProperties.LiveSetting="Assertive"/>
+      <TextBlock x:Name="Where" Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+      <CheckBox x:Name="Forget" AutomationProperties.Name="Also delete my settings" Margin="0,18,0,0"><StackPanel><TextBlock Text="Also delete my settings" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="Your choices for each app, and your yes to the terms" Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
+      <StackPanel Orientation="Horizontal" Margin="0,26,0,0">
+        <Button x:Name="Yes" Style="{StaticResource Main}" Margin="0,0,12,0" IsDefault="True"><TextBlock x:Name="YesText" FontWeight="SemiBold" FontSize="15"/></Button>
+        <Button x:Name="No" Style="{StaticResource Quiet}" IsCancel="True"><TextBlock x:Name="NoText" FontSize="15" Margin="6,0,6,0"/></Button>
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+</Window>
