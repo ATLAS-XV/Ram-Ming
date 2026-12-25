@@ -223,7 +223,7 @@ namespace RamMing
                 if (now >= s.Hit && tiles.TryGetValue(s.Key, out t) && t.HitAt < s.Start) t.HitAt = s.Hit;
             }
             if (shots.Count > 0 && now > shots.Max(s => s.Hit) + .16) { shots.Clear(); if (waiting != null) { Snapshot w = waiting; waiting = null; Place(w, true); } }
-            double p = Math.Min(1, (now - moveStart) / Move), k = 1 - Math.Pow(1 - p, 4);
+            double p = Math.Min(1, Math.Max(0, (now - moveStart) / Move)), k = 1 - Math.Pow(1 - p, 4); // Place, just above, may have started the move after 'now': a negative size is an error
             foreach (Tile t in tiles.Values.ToList())
             {
                 t.Now = new Rect(t.From.X + (t.To.X - t.From.X) * k, t.From.Y + (t.To.Y - t.From.Y) * k, t.From.Width + (t.To.Width - t.From.Width) * k, t.From.Height + (t.To.Height - t.From.Height) * k);

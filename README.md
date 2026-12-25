@@ -2,11 +2,11 @@
 
 **Idle apps hog your RAM. Ram them.**
 
-A free, open source RAM guard for Windows 11, by ATLAS-XV. This is a beta.
+A free, open source RAM guard for Windows 10 and 11, by ATLAS-XV. This is a beta.
 
 Try the RAM IT button in your browser: [ram-ming.github.io](https://ram-ming.github.io/)
 
-[<img src="pictures/download.png" width="320" alt="Download Ram-Ming: installer for Windows 11, free">](https://github.com/ATLAS-XV/Ram-Ming/releases/latest/download/Ram-Ming-Setup.exe)
+[<img src="pictures/download.png" width="320" alt="Download Ram-Ming: installer for Windows 10 and 11, free">](https://github.com/ATLAS-XV/Ram-Ming/releases/latest/download/Ram-Ming-Setup.exe)
 
 ![The Ram-Ming window: all of your RAM as one live map, with a list of apps below it](pictures/main.png)
 
@@ -46,9 +46,9 @@ Ram-Ming watches which apps you are not using. When free RAM gets low, it asks W
 2. Double-click it and choose Install.
 3. Choose Open Ram-Ming. From then on you find it in the Start menu.
 
-You need Windows 11 on an ordinary 64-bit PC (Intel or AMD). It is installed for you only, in `%LOCALAPPDATA%\Programs\Ram-Ming`, and needs no administrator. For a new version do the same again: your settings stay.
+You need Windows 11, or Windows 10 version 22H2, on an ordinary 64-bit PC (Intel or AMD). It is installed for you only, in `%LOCALAPPDATA%\Programs\Ram-Ming`, and needs no administrator. For a new version do the same again: your settings stay.
 
-**To remove it**, open Windows Settings, Apps, Installed apps, and choose Uninstall next to Ram-Ming.
+**To remove it**, open Windows Settings, Apps, Installed apps (Apps & features in Windows 10), and choose Uninstall next to Ram-Ming.
 
 **Windows may warn you** that it does not know the app, because it has no paid signature. Do not just click the warning away. First check that you have the file from this page: [the release](https://github.com/ATLAS-XV/Ram-Ming/releases/latest) shows its SHA-256, and this PowerShell command shows the one of your file.
 
@@ -62,7 +62,7 @@ If the two differ, delete the file. If they match and you trust this page, choos
 
 ## Build it yourself
 
-You need nothing but Windows 11: the compiler is already part of it. Download this project, and in its folder run:
+You need nothing but Windows 10 or 11: the compiler is already part of it. Download this project, and in its folder run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File src\build.ps1

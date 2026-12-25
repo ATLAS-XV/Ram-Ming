@@ -67,7 +67,7 @@ namespace RamMing
         static ImageSource Drawn(string glyph)
         {
             GlyphTypeface face;
-            if (!new Typeface(new FontFamily("Segoe Fluent Icons"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal).TryGetGlyphTypeface(out face)) return null;
+            if (!new Typeface(new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal).TryGetGlyphTypeface(out face)) return null;
             ushort g = face.CharacterToGlyphMap[glyph[0]];
             GeometryDrawing plate = new GeometryDrawing(Paint.B("#33404C"), null, Paint.Cut(new Rect(0, 0, 32, 32), 7));
             GeometryDrawing sign = new GeometryDrawing(Paint.Ink, null, new GlyphRun(face, 0, false, 18, 1, new[] { g }, new Point(7, 25), new[] { 18.0 }, null, null, null, null, null, null).BuildGeometry());

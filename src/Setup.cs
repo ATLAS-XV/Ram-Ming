@@ -122,7 +122,7 @@ namespace RamMing
             if (wrong != null) Page("That did not work", wrong, to.Folder, "Try again", Go, "Close");
             else if (!stopped) Page("Ram-Ming is still running", "Right-click its icon next to the clock and choose Quit. Then press Try again.", "", "Try again", Go, "Close");
             else if (remove) { W.Closed += delegate { to.Sweep(self); }; Page("Ram-Ming is removed", "Thank you for trying it.", "", "", null, "Close"); }
-            else Page(had ? "Ram-Ming is up to date" : "Ram-Ming is installed", (ran ? "It is running again, next to the clock." : had ? "Your settings are as they were." : "You find it in the Start menu. The first time, it asks for your yes before it does anything.") + "\n\nTo remove it: Windows Settings, Apps, Installed apps.", "", "Open Ram-Ming", OpenApp, "Close");
+            else Page(had ? "Ram-Ming is up to date" : "Ram-Ming is installed", (ran ? "It is running again, next to the clock." : had ? "Your settings are as they were." : "You find it in the Start menu. The first time, it asks for your yes before it does anything.") + "\n\nTo remove it: Windows Settings, Apps, Ram-Ming.", "", "Open Ram-Ming", OpenApp, "Close");
             Get<Button>(remove && wrong == null && stopped ? "No" : "Yes").Focus();
         }
 

@@ -139,7 +139,7 @@ def button(path):
     f.setPixelSize(26)
     f.setWeight(QFont.Weight.DemiBold)
     p.setFont(f)
-    p.drawText(QPointF(131, 107), "Installer for Windows 11, free")
+    p.drawText(QPointF(131, 107), "Installer for Windows 10 and 11, free")
     p.end()
     save(im, path)
 
