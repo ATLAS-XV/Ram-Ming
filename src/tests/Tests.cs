@@ -163,6 +163,33 @@ namespace RamMing
             Ok(!Judge.CanCompress(sh, s, new Memory(), DateTime.UtcNow, 5), "and left alone if you say so");
         }
 
+        // ---- the two languages
+        static void LanguageTest(string dir)
+        {
+            Ok(L.T("Yes|Ναι") == "Yes" && L.T("same in both") == "same in both" && L.T("") == "" && L.T(null) == null && L.F("{0} of {1:0.0}|{0} από {1:0.0}", 1, 2.5) == "1 of 2.5", "English, and texts that are the same in both");
+            string file = Path.Combine(dir, "language", "settings.txt");
+            new Settings { Lang = "el" }.Save(file);
+            Ok(Settings.Load(file).Lang == "el" && Settings.Load(file).Copy().Lang == "el" && new Settings().Lang == "auto", "the language is remembered, and follows Windows until you choose");
+            File.WriteAllText(file, "lang=xx");
+            Ok(Settings.Load(file).Lang == "auto", "a language it does not have is ignored");
+            Directory.Delete(Path.GetDirectoryName(file), true);
+            try
+            {
+                L.Choose("el");
+                Ok(L.Greek && L.T("Yes|Ναι") == "Ναι" && Fmt.Size(1600L << 20) == "1,6 GB" && Fmt.Mb(1600L << 20) == "1.600 MB", "Greek, with Greek numbers: " + Fmt.Size(1600L << 20) + ", " + Fmt.Mb(1600L << 20));
+                Ok(Fmt.Minutes(0) == "λιγότερο από 1 λεπτό" && Fmt.Minutes(1) == "1 λεπτό" && Fmt.Minutes(5) == "5 λεπτά" && Fmt.Minutes(200) == "3 ώρες", "one minute and more minutes");
+                Sim s = new Sim(.2);
+                s.Add("steam", 200, true);
+                Snapshot shot = s.G.Tick(s.T);
+                Ok(shot.Rows[0].Status == "Αδρανής εδώ και λιγότερο από 1 λεπτό, συμπιέζεται σε 5 λεπτά" && shot.Next == "Σε 5 λεπτά συμπιέζω: steam", "says in Greek what comes next: " + shot.Rows[0].Status + " / " + shot.Next);
+                Func<string, bool> greek = t => t.Any(c => c >= '\u0370' && c <= '\u03FF');
+                foreach (string f in new[] { @"C:\Program Files (x86)\Steam\steamapps\common\X\x.exe", @"C:\Program Files\NordVPN\NordVPN.exe", @"C:\Program Files\Realtek\x.exe", "" }) { Identity id = Rules.Identify(P(f)); Ok(greek(id.Lock ?? ""), "the reason in Greek: " + id.Name + ", " + id.Lock); }
+                L.Choose("en");
+                Ok(!L.Greek && Rules.Identify(P("")).Lock == "Part of Windows", "and back to English");
+            }
+            finally { L.Greek = false; }
+        }
+
         // ---- putting it in place and taking it away, in a folder and a registry key of its own
         static void InstallTest(string dir)
         {
@@ -563,10 +590,11 @@ namespace RamMing
         {
             Console.OutputEncoding = new UTF8Encoding(false);
             string dir = Path.GetDirectoryName(typeof(Tests).Assembly.Location);
+            L.Greek = false; // the expected texts are in English, whatever Windows speaks
             if (a.Contains("look")) { Look(); return 0; }
             try
             {
-                RulesTest(); GamesTest(dir); PlanTest(); AutomaticTest(); LearnTest(); ButtonTest(dir); UpdateTest();
+                RulesTest(); GamesTest(dir); PlanTest(); AutomaticTest(); LearnTest(); ButtonTest(dir); UpdateTest(); LanguageTest(dir);
                 InstallTest(dir);
                 StartupTest(dir);
                 if (!a.Contains("silent")) LiveTest(dir);

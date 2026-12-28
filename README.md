@@ -4,7 +4,7 @@
 
 A free, open source RAM guard for Windows 10 and 11, by ATLAS-XV. This is a beta.
 
-Try the RAM IT button in your browser: [ram-ming.github.io](https://ram-ming.github.io/)
+[Ελληνικά](README.el.md) · Try the RAM IT button in your browser: [ram-ming.github.io](https://ram-ming.github.io/)
 
 [<img src="pictures/download.png" width="320" alt="Download Ram-Ming: installer for Windows 10 and 11, free">](https://github.com/ATLAS-XV/Ram-Ming/releases/latest/download/Ram-Ming-Setup.exe)
 
@@ -12,7 +12,7 @@ Try the RAM IT button in your browser: [ram-ming.github.io](https://ram-ming.git
 
 Ram-Ming watches which apps you are not using. When free RAM gets low, it asks Windows to compress the memory of the idle ones, so there is room for what you are doing now. It runs by itself, hidden next to the clock.
 
-*The pictures show sample apps.*
+*The pictures show sample apps. Ram-Ming speaks English and Greek: it follows Windows, and you can change it in Settings.*
 
 ## What it does
 
@@ -77,7 +77,7 @@ powershell -ExecutionPolicy Bypass -File src\build.ps1 -NoApp -Tests tests-out
 .\tests-out\Tests.exe
 ```
 
-For trying things out, `--demo` shows made-up apps, `--dry` looks at the real ones but touches nothing, and `--settings <file>` keeps the settings apart.
+For trying things out, `--demo` shows made-up apps, `--dry` looks at the real ones but touches nothing, `--settings <file>` keeps the settings apart, and `--en` or `--el` chooses the language.
 
 | File | What it holds |
 | --- | --- |

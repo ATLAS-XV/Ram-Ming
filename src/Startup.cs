@@ -21,7 +21,7 @@ namespace RamMing
 
     public sealed class Starters
     {
-        public const string Everyone = "Set for everyone on this PC";
+        public const string Everyone = "Set for everyone on this PC|Ισχύει για όλους σε αυτό το PC";
 
         // Tests give these a place of their own.
         public string Keys = @"Software\Microsoft\Windows\CurrentVersion";
@@ -102,16 +102,16 @@ namespace RamMing
                     s.Miss = Without(id);
                 }
             }
-            s.Why = s.Why ?? why ?? NoSwitch;
+            s.Why = s.Why ?? L.T(why ?? NoSwitch);
             return s;
         }
 
         static string Without(Identity id)
         {
-            if (id.Launcher) return "no game updates until you open it";
-            if (id.Key == "discord") return "no messages or calls until you open it";
-            if (id.Key == "onedrive" || id.Key == "protondrive") return "your files do not sync until you open it";
-            if (id.Key.StartsWith("hw:")) return "your devices may lose their settings until you open it";
+            if (id.Launcher) return L.T("no game updates until you open it|δεν ενημερώνονται τα παιχνίδια");
+            if (id.Key == "discord") return L.T("no messages or calls until you open it|δεν έρχονται μηνύματα και κλήσεις");
+            if (id.Key == "onedrive" || id.Key == "protondrive") return L.T("your files do not sync until you open it|δεν συγχρονίζονται τα αρχεία σου");
+            if (id.Key.StartsWith("hw:")) return L.T("your devices may lose their settings until you open it|οι συσκευές σου ίσως χάσουν τις ρυθμίσεις τους");
             return "";
         }
 

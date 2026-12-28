@@ -24,7 +24,7 @@ namespace RamMing
         static T Wait<T>(IAsyncOperation<T> op, int seconds)
         {
             for (int i = 0; op.Status == AsyncStatus.Started && i < seconds * 200; i++) Thread.Sleep(5);
-            if (op.Status == AsyncStatus.Started) throw new TimeoutException("Windows did not answer");
+            if (op.Status == AsyncStatus.Started) throw new TimeoutException(L.T("Windows did not answer|Τα Windows δεν απάντησαν"));
             return op.GetResults();
         }
 

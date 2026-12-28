@@ -8,10 +8,20 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Markup;
 using System.Windows.Media;
 
 namespace RamMing
 {
+    /// <summary>A text in the window: {a:S 'English|Greek'}</summary>
+    [MarkupExtensionReturnType(typeof(string))]
+    public sealed class S : MarkupExtension
+    {
+        readonly string both;
+        public S(string both) { this.both = both; }
+        public override object ProvideValue(IServiceProvider p) { return L.T(both); }
+    }
+
     static class Paint
     {
         public static readonly Color HotC = C("#FF5A26"), MidC = C("#5A646D"), ColdC = C("#4FA3DA");
@@ -147,23 +157,23 @@ namespace RamMing
             long store = Math.Min(Math.Max(0, s.Store), Math.Max(0, used - apps)), system = Math.Max(0, used - apps - store);
             double k = w / s.Ram.Total, x = 0;
             HashSet<string> live = new HashSet<string>();
-            Put(live, "#windows", "Windows & shared", system, new Rect(0, 0, system * k, h), 0, "Windows itself, drivers, security, files kept ready, and memory that apps share. Never touched", animate);
+            Put(live, "#windows", L.T("Windows & shared|Windows και κοινά"), system, new Rect(0, 0, system * k, h), 0, L.T("Windows itself, drivers, security, files kept ready, and memory that apps share. Never touched|Τα ίδια τα Windows, οδηγοί, ασφάλεια, αρχεία σε ετοιμότητα και μνήμη που μοιράζονται οι εφαρμογές. Δεν αγγίζονται ποτέ"), animate);
             x += system * k;
-            if (store > 0) Put(live, "#store", "Packed", store, new Rect(x, 0, store * k, h), 0, "Memory of idle apps, packed smaller by Windows", animate);
+            if (store > 0) Put(live, "#store", L.T("Packed|Συμπιεσμένα"), store, new Rect(x, 0, store * k, h), 0, L.T("Memory of idle apps, packed smaller by Windows|Μνήμη αδρανών εφαρμογών, συμπιεσμένη από τα Windows"), animate);
             x += store * k;
             double free = s.Ram.Available * k;
             Rect middle = new Rect(x, 0, Math.Max(0, w - x - free), h);
             List<Row> rows = s.Rows.Where(r => r.Ram > 0).OrderByDescending(r => r.Ram).ToList();
             List<Rect> rects = Squares(rows.Select(r => (double)r.Ram).ToList(), middle);
             for (int i = 0; i < rows.Count; i++) Put(live, rows[i].Key, rows[i].Name, rows[i].Ram, rects[i], rows[i].Heat, rows[i].Status, animate).App = true;
-            Put(live, "#free", "Free", s.Ram.Available, new Rect(w - free, 0, free, h), 0, "Room for whatever you open next", animate).Free = true;
+            Put(live, "#free", L.T("Free|Ελεύθερη RAM"), s.Ram.Available, new Rect(w - free, 0, free, h), 0, L.T("Room for whatever you open next|Χώρος για ό,τι ανοίξεις μετά"), animate).Free = true;
             foreach (Tile t in tiles.Values.Where(t => !live.Contains(t.Key)).ToList())
             {
                 if (!animate) { tiles.Remove(t.Key); continue; }
                 t.Gone = true; t.From = t.Now;
                 t.To = new Rect(t.Now.X + t.Now.Width / 2, t.Now.Y + t.Now.Height / 2, 0, 0);
             }
-            AutomationProperties.SetName(this, "Map of RAM. " + string.Join(", ", tiles.Values.Where(t => !t.Gone).OrderByDescending(t => t.Size).Select(t => t.Name + " " + Fmt.Size(t.Size))));
+            AutomationProperties.SetName(this, L.T("Map of RAM. |Χάρτης της RAM. ") + string.Join(", ", tiles.Values.Where(t => !t.Gone).OrderByDescending(t => t.Size).Select(t => t.Name + " " + Fmt.Size(t.Size))));
             if (over != null && !tiles.ContainsKey(over.Key)) Over(null);
             else if (over != null) Tell(over);
             moveStart = animate ? Now : -10;
@@ -257,16 +267,18 @@ namespace RamMing
 
         void Label(DrawingContext d, Tile t, Rect r, Brush ink)
         {
+            string text = t.Free ? L.T("FREE|ΕΛΕΥΘΕΡΗ") : t.Name;
+            Typeface face = t.Free ? Paint.Bold : Paint.Semi;
             double size = t.Free ? 22 : Math.Min(19, Math.Max(13, Math.Sqrt(r.Width * r.Height) / 9));
             double pad = r.Width < 90 ? 7 : 9;
-            if (!t.Free && t.Name.IndexOf(' ') < 0) while (size > 12 && Paint.T(this, t.Name, Paint.Semi, size, ink).Width + 2 * pad > r.Width) size--; // a bit smaller rather than no name
-            FormattedText name = Paint.T(this, t.Free ? "FREE" : t.Name, t.Free ? Paint.Bold : Paint.Semi, size, ink), ram = Paint.T(this, Fmt.Size(t.Size), Paint.Semi, Math.Max(12, size - 4), ink);
+            if (text.IndexOf(' ') < 0) while (size > 12 && Paint.T(this, text, face, size, ink).Width + 2 * pad > r.Width) size--; // a bit smaller rather than no name
+            FormattedText name = Paint.T(this, text, face, size, ink), ram = Paint.T(this, Fmt.Size(t.Size), Paint.Semi, Math.Max(12, size - 4), ink);
             if (name.Width + 2 * pad > r.Width && name.Height + ram.Height + 2 * pad <= r.Height)
             {
                 name.MaxTextWidth = Math.Max(1, r.Width - 2 * pad); // two lines, but never a broken word
                 name.MaxLineCount = 2;
-                double longest = t.Name.Split(' ').Max(w => Paint.T(this, w, Paint.Semi, size, ink).Width);
-                if (longest > name.MaxTextWidth || t.Name.IndexOf(' ') < 0 || name.Width < 1) name = null;
+                double longest = text.Split(' ').Max(w => Paint.T(this, w, face, size, ink).Width);
+                if (longest > name.MaxTextWidth || text.IndexOf(' ') < 0 || name.Width < 1) name = null;
             }
             if (name != null && (name.Width + 2 * pad > r.Width + .5 || name.Height + 2 * pad > r.Height)) name = null;
             if (name == null) return; // a size alone says nothing; the tip has both
@@ -302,7 +314,7 @@ namespace RamMing
             StackPanel p = new StackPanel();
             p.Children.Add(new TextBlock { Text = t.Name + "  " + Fmt.Size(t.Size), FontWeight = FontWeights.SemiBold });
             p.Children.Add(new TextBlock { Text = t.Tip, Foreground = Paint.Dim, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
-            if (t.App) p.Children.Add(new TextBlock { Text = "Click for options", Foreground = Paint.Dim, Margin = new Thickness(0, 6, 0, 0) });
+            if (t.App) p.Children.Add(new TextBlock { Text = L.T("Click for options|Κλικ για επιλογές"), Foreground = Paint.Dim, Margin = new Thickness(0, 6, 0, 0) });
             tip.Content = p;
         }
 
@@ -336,7 +348,7 @@ namespace RamMing
         IList<Happening> marks = new Happening[0];
         long total = 1;
         double mouse = -1;
-        const double L = 44, B = 24, T = 6, R = 12;
+        const double Side = 44, B = 24, T = 6, R = 12;
 
         public void Show(IList<Sample> samples, IList<Happening> log, long ram) { data = samples; marks = log; total = ram; InvalidateVisual(); }
 
@@ -345,24 +357,24 @@ namespace RamMing
 
         protected override void OnRender(DrawingContext d)
         {
-            double w = ActualWidth - L - R, h = ActualHeight - T - B;
+            double w = ActualWidth - Side - R, h = ActualHeight - T - B;
             if (w < 40 || h < 30) return;
             d.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
             DateTime now = DateTime.Now, start = now.AddHours(-1);
             double gb = 1 << 30, max = data.Count == 0 ? total / gb / 2 : data.Max(s => s.Free) / gb, step = max > 16 ? 8 : max > 8 ? 4 : max > 4 ? 2 : max > 2 ? 1 : .5;
             max = Math.Max(step, Math.Ceiling(max * 1.02 / step) * step);
-            Func<DateTime, double> X = t => L + w * (t - start).TotalMinutes / 60;
+            Func<DateTime, double> X = t => Side + w * (t - start).TotalMinutes / 60;
             Func<double, double> Y = v => T + h * (1 - v / max);
             for (double v = 0; v <= max + .01; v += step)
             {
                 double y = Math.Round(Y(v)) + .5;
-                d.DrawLine(new Pen(Paint.Line, 1), new Point(L, y), new Point(L + w, y));
-                FormattedText t = Paint.T(this, v == 0 ? "0" : v.ToString("0.#", CultureInfo.InvariantCulture) + " GB", Paint.Plain, 11, Paint.Dim);
-                d.DrawText(t, new Point(L - 8 - t.Width, y - t.Height / 2));
+                d.DrawLine(new Pen(Paint.Line, 1), new Point(Side, y), new Point(Side + w, y));
+                FormattedText t = Paint.T(this, v == 0 ? "0" : v.ToString("0.#", L.Culture) + " GB", Paint.Plain, 11, Paint.Dim);
+                d.DrawText(t, new Point(Side - 8 - t.Width, y - t.Height / 2));
             }
             foreach (int m in new[] { 60, 30, 0 })
             {
-                FormattedText t = Paint.T(this, m == 0 ? "now" : m + " min ago", Paint.Plain, 11, Paint.Dim);
+                FormattedText t = Paint.T(this, m == 0 ? L.T("now|τώρα") : L.F("{0} min ago|πριν {0} λεπτά", m), Paint.Plain, 11, Paint.Dim);
                 double x = X(now.AddMinutes(-m));
                 d.DrawText(t, new Point(m == 60 ? x : m == 0 ? x - t.Width : x - t.Width / 2, T + h + 7));
             }
@@ -379,14 +391,14 @@ namespace RamMing
                 double x = X(m.At);
                 d.DrawEllipse(Paint.Hot, new Pen(Paint.Back, 2), new Point(x, pts.OrderBy(p => Math.Abs(p.X - x)).First().Y), 5.5, 5.5);
             }
-            if (mouse < pts[0].X - 10 || mouse > L + w + 5) { d.DrawEllipse(Paint.Cold, new Pen(Paint.Back, 2), pts.Last(), 5.5, 5.5); return; }
+            if (mouse < pts[0].X - 10 || mouse > Side + w + 5) { d.DrawEllipse(Paint.Cold, new Pen(Paint.Back, 2), pts.Last(), 5.5, 5.5); return; }
             Point near = pts.OrderBy(p => Math.Abs(p.X - mouse)).First();
             Sample at = data.Where(s => s.At >= start).ElementAt(pts.IndexOf(near));
             Happening did = marks.Where(m => m.At >= start && Math.Abs(X(m.At) - near.X) < 7 && (m.Kind == Kind.Closed || m.Kind == Kind.Compressed)).OrderBy(m => Math.Abs(X(m.At) - near.X)).FirstOrDefault();
             d.DrawLine(new Pen(Paint.Dim, 1), new Point(near.X, T), new Point(near.X, T + h));
             d.DrawEllipse(did == null ? Paint.Cold : Paint.Hot, new Pen(Paint.Back, 2), near, 5.5, 5.5);
-            FormattedText tip = Paint.T(this, at.At.ToString("HH:mm") + "   " + Fmt.Size(at.Free) + " free" + (did == null ? "" : "\n" + did.Title), Paint.Plain, 12, Paint.Ink);
-            double bx = Math.Min(Math.Max(L, near.X + 12), ActualWidth - tip.Width - 20);
+            FormattedText tip = Paint.T(this, at.At.ToString("HH:mm") + "   " + Fmt.Size(at.Free) + L.T(" free| ελεύθερα") + (did == null ? "" : "\n" + did.Title), Paint.Plain, 12, Paint.Ink);
+            double bx = Math.Min(Math.Max(Side, near.X + 12), ActualWidth - tip.Width - 20);
             if (bx < near.X && bx + tip.Width + 20 > near.X) bx = Math.Max(0, near.X - tip.Width - 32);
             d.DrawRectangle(Paint.B("#2A343E"), new Pen(Paint.B("#4B5866"), 1), new Rect(bx, T + 4, tip.Width + 20, tip.Height + 12));
             d.DrawText(tip, new Point(bx + 10, T + 10));

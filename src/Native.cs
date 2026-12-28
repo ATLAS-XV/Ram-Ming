@@ -116,7 +116,7 @@ namespace RamMing
                     len = Math.Max(len * 2, need + 65536);
                     buf = Marshal.AllocHGlobal(len);
                 }
-                if (st < 0) throw new InvalidOperationException("Windows did not give the list of programs.");
+                if (st < 0) throw new InvalidOperationException(L.T("Windows did not give the list of programs.|Τα Windows δεν έδωσαν τη λίστα των προγραμμάτων."));
                 List<Proc> list = new List<Proc>();
                 HashSet<string> alive = new HashSet<string>();
                 IntPtr p = buf;

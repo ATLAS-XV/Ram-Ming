@@ -57,18 +57,18 @@ namespace RamMing
             {
                 switch (State)
                 {
-                    case UpdateState.Folder: return Page == null ? "This copy does not know where new versions are" : "New versions appear on GitHub";
-                    case UpdateState.Checking: return "Looking for a new version…";
-                    case UpdateState.Latest: return "You have the latest version";
-                    case UpdateState.Ready: return "A new version is ready. Ram-Ming restarts by itself.";
-                    case UpdateState.Installing: return "Installing. Ram-Ming restarts by itself.";
-                    case UpdateState.Failed: return "Could not reach the Microsoft Store. Try again later.";
-                    default: return "Checked once a day";
+                    case UpdateState.Folder: return L.T(Page == null ? "This copy does not know where new versions are|Αυτό το αντίγραφο δεν ξέρει πού βγαίνουν οι νέες εκδόσεις" : "New versions appear on GitHub|Οι νέες εκδόσεις βγαίνουν στο GitHub");
+                    case UpdateState.Checking: return L.T("Looking for a new version…|Ψάχνω για νέα έκδοση…");
+                    case UpdateState.Latest: return L.T("You have the latest version|Έχεις την τελευταία έκδοση");
+                    case UpdateState.Ready: return L.T("A new version is ready. Ram-Ming restarts by itself.|Υπάρχει νέα έκδοση. Το Ram-Ming ξανανοίγει μόνο του.");
+                    case UpdateState.Installing: return L.T("Installing. Ram-Ming restarts by itself.|Γίνεται εγκατάσταση. Το Ram-Ming ξανανοίγει μόνο του.");
+                    case UpdateState.Failed: return L.T("Could not reach the Microsoft Store. Try again later.|Το Microsoft Store δεν απαντά. Δοκίμασε αργότερα.");
+                    default: return L.T("Checked once a day|Ελέγχεται μία φορά τη μέρα");
                 }
             }
         }
 
-        public string Button { get { return State == UpdateState.Folder ? (Page == null ? null : "Open page") : State == UpdateState.Ready ? "Install" : "Check now"; } }
+        public string Button { get { return L.T(State == UpdateState.Folder ? (Page == null ? null : "Open page|Άνοιγμα") : State == UpdateState.Ready ? "Install|Εγκατάσταση" : "Check now|Έλεγχος τώρα"); } }
         public bool CanPress { get { return State != UpdateState.Checking && State != UpdateState.Installing; } }
     }
 }

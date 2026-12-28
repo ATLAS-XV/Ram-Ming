@@ -101,16 +101,16 @@ namespace RamMing
         /// <summary>The next thing that will happen by itself, in one sentence.</summary>
         string Next(List<AppGroup> groups, Settings s, Plan plan, bool gaming, DateTime now)
         {
-            if (!s.Auto) return "Automatic is off. I act only when you press the button.";
+            if (!s.Auto) return L.T("Automatic is off. I act only when you press the button.|Το αυτόματο είναι κλειστό. Κάνω κάτι μόνο όταν πατάς το κουμπί.");
             double best = double.PositiveInfinity;
-            string text = plan.Level == 0 ? "Plenty of room. Just watching." : "Nothing is idle long enough yet.";
+            string text = L.T(plan.Level == 0 ? "Plenty of room. Just watching.|Άφθονος χώρος. Απλώς παρακολουθώ." : "Nothing is idle long enough yet.|Καμία εφαρμογή δεν είναι ακόμα αρκετή ώρα αδρανής.");
             foreach (AppGroup g in groups)
             {
                 bool close;
                 double soon = Judge.Soon(g, s, Memory, now, gaming, plan, out close);
                 if (soon >= best) continue;
                 best = soon;
-                text = "Next: " + (close ? "close " : "compress ") + g.Name + (best <= 0 ? " now." : " in " + Fmt.Minutes(Math.Ceiling(best)) + ".");
+                text = L.F(close ? "Next: close {0} {1}.|{1} κλείνω: {0}" : "Next: compress {0} {1}.|{1} συμπιέζω: {0}", g.Name, best <= 0 ? L.T("now|Τώρα") : L.F("in {0}|Σε {0}", Fmt.Minutes(Math.Ceiling(best))));
             }
             return text;
         }
@@ -121,7 +121,7 @@ namespace RamMing
             List<AppGroup> groups = Scan(Memory, now);
             List<AppGroup> spare = groups.Where(g => Judge.CanClose(g, S, Memory, now, Gaming(), 1)).ToList();
             List<AppGroup> cold = groups.Where(g => !spare.Contains(g) && Judge.CanCompress(g, S, Memory, now, 0)).OrderByDescending(g => g.Ram).ToList();
-            if (cold.Count + spare.Count == 0) { Say(new Happening { Kind = Kind.Info, Title = "Nothing to do right now", Detail = "Everything is in use or already compressed" }); return; }
+            if (cold.Count + spare.Count == 0) { Say(new Happening { Kind = Kind.Info, Title = L.T("Nothing to do right now|Δεν έχω κάτι να κάνω τώρα"), Detail = L.T("Everything is in use or already compressed|Όλες είναι σε χρήση ή ήδη συμπιεσμένες") }); return; }
             if (cold.Count > 0) DoCompress(cold, false, now);
             foreach (AppGroup g in spare) DoClose(g, false, false, now);
         }
@@ -140,31 +140,31 @@ namespace RamMing
             AppGroup g = Find(key, now);
             if (g == null) return CloseResult.Closed;
             string why = Judge.NoClose(g, Gaming());
-            if (why != null) { Say(new Happening { Kind = Kind.Info, Title = "Left " + g.Name + " open", Detail = why }); return CloseResult.Failed; }
+            if (why != null) { Say(new Happening { Kind = Kind.Info, Title = L.F("Left {0} open|Έμεινε ανοιχτή: {0}", g.Name), Detail = why }); return CloseResult.Failed; }
             return DoClose(g, force, false, now);
         }
 
-        static string FreeNow(long before, long after) { return "Free RAM " + Fmt.Mb(before) + " to " + Fmt.Mb(after); }
+        static string FreeNow(long before, long after) { return L.F("Free RAM {0} to {1}|Ελεύθερη RAM: από {0} σε {1}", Fmt.Mb(before), Fmt.Mb(after)); }
 
         void DoCompress(List<AppGroup> all, bool byItself, DateTime now)
         {
-            string names = all.Count == 1 ? all[0].Name : all.Count + " idle apps", list = all.Count == 1 ? "" : string.Join(", ", all.Select(g => g.Name)) + ". ";
+            string names = all.Count == 1 ? all[0].Name : L.F("{0} idle apps|{0} αδρανείς εφαρμογές", all.Count), list = all.Count == 1 ? "" : string.Join(", ", all.Select(g => g.Name)) + ". ";
             Dictionary<string, long> ram = all.ToDictionary(g => g.Key, g => g.Ram);
             if (Dry)
             {
                 foreach (AppGroup g in all) Memory.Compressed(g, g.Ram, now);
-                Say(new Happening { Kind = Kind.Info, Title = "Test: would compress " + names, Detail = list, ByItself = byItself });
+                Say(new Happening { Kind = Kind.Info, Title = L.F("Test: would compress {0}|Δοκιμή, θα συμπίεζα: {0}", names), Detail = list, ByItself = byItself });
                 return;
             }
             long before = Ram().Available;
             bool any = false;
-            Busy("Compressing " + names + "…");
+            Busy(L.F("Compressing {0}…|Συμπιέζω: {0}…", names));
             try { foreach (AppGroup g in all) any |= Compress(g); Settle(); }
             finally { Busy(null); }
             long after = Ram().Available;
             foreach (AppGroup g in all) Memory.Compressed(g, ram[g.Key], now); // noted even on failure, so it is not retried all the time
-            Say(any ? new Happening { Kind = Kind.Compressed, Title = "Compressed " + names, Detail = list + FreeNow(before, after), ByItself = byItself, Keys = ram.Keys.ToArray() }
-                    : new Happening { Kind = Kind.Problem, Title = "Could not compress " + names, Detail = "Windows did not allow it", ByItself = byItself });
+            Say(any ? new Happening { Kind = Kind.Compressed, Title = L.F("Compressed {0}|Συμπίεσα: {0}", names), Detail = list + FreeNow(before, after), ByItself = byItself, Keys = ram.Keys.ToArray() }
+                    : new Happening { Kind = Kind.Problem, Title = L.F("Could not compress {0}|Δεν μπόρεσα να συμπιέσω: {0}", names), Detail = L.T("Windows did not allow it|Τα Windows δεν το επέτρεψαν"), ByItself = byItself });
         }
 
         CloseResult DoClose(AppGroup g, bool force, bool byItself, DateTime now)
@@ -172,25 +172,25 @@ namespace RamMing
             if (Dry)
             {
                 Memory.Failed(g.Key, now);
-                Say(new Happening { Kind = Kind.Info, Title = "Test: would close " + g.Name, ByItself = byItself });
+                Say(new Happening { Kind = Kind.Info, Title = L.F("Test: would close {0}|Δοκιμή, θα έκλεινα: {0}", g.Name), ByItself = byItself });
                 return CloseResult.Failed;
             }
             long before = Ram().Available;
             CloseResult r;
-            Busy("Closing " + g.Name + "…");
+            Busy(L.F("Closing {0}…|Κλείνω: {0}…", g.Name));
             try { r = Close(g, force); if (r == CloseResult.Closed) Settle(); }
             finally { Busy(null); }
             if (r == CloseResult.Closed)
             {
                 if (byItself) Memory.Closed(g.Key, now);
-                Say(new Happening { Kind = Kind.Closed, Title = "Closed " + g.Name, Detail = FreeNow(before, Ram().Available), ByItself = byItself, Keys = new[] { g.Key } });
+                Say(new Happening { Kind = Kind.Closed, Title = L.F("Closed {0}|Έκλεισα: {0}", g.Name), Detail = FreeNow(before, Ram().Available), ByItself = byItself, Keys = new[] { g.Key } });
                 return r;
             }
             Memory.Failed(g.Key, now);
             Say(new Happening
             {
-                Kind = Kind.Problem, Title = "Left " + g.Name + " open", ByItself = byItself,
-                Detail = r == CloseResult.Refused ? "It refused to close, maybe something is unsaved" : r == CloseResult.NoAnswer ? "It did not answer" : "It did not close normally"
+                Kind = Kind.Problem, Title = L.F("Left {0} open|Έμεινε ανοιχτή: {0}", g.Name), ByItself = byItself,
+                Detail = L.T(r == CloseResult.Refused ? "It refused to close, maybe something is unsaved|Αρνήθηκε να κλείσει, ίσως κάτι δεν έχει αποθηκευτεί" : r == CloseResult.NoAnswer ? "It did not answer|Δεν απάντησε" : "It did not close normally|Δεν έκλεισε κανονικά")
             });
             return r;
         }

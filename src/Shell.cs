@@ -28,20 +28,20 @@ namespace RamMing
         public string Status { get; private set; }
         public string Ram { get; private set; }
         public string Mode { get; private set; }
-        public string MenuName { get { return "Options for " + Name + ", now: " + Mode; } }
+        public string MenuName { get { return L.F("Options for {0}, now: {1}|Επιλογές για {0}, τώρα: {1}", Name, Mode); } }
         public Brush Heat { get; private set; }
         public ImageSource Icon { get; private set; }
 
-        public AppLine(Row r) { Key = r.Key; Name = r.Name; Icon = Icons.Of(r.Path); Set(r); }
+        public AppLine(Row r) { Key = r.Key; Icon = Icons.Of(r.Path); Set(r); }
 
         public void Set(Row r)
         {
             Row = r;
-            Status = r.Status; Ram = Fmt.Size(r.Ram); Mode = Say(r.Mode); Heat = Paint.B(Paint.Heat(r.Heat));
-            if (PropertyChanged != null) foreach (string p in new[] { "Status", "Ram", "Mode", "Heat", "MenuName" }) PropertyChanged(this, new PropertyChangedEventArgs(p));
+            Name = r.Name; Status = r.Status; Ram = Fmt.Size(r.Ram); Mode = Say(r.Mode); Heat = Paint.B(Paint.Heat(r.Heat));
+            if (PropertyChanged != null) foreach (string p in new[] { "Name", "Status", "Ram", "Mode", "Heat", "MenuName" }) PropertyChanged(this, new PropertyChangedEventArgs(p));
         }
 
-        public static string Say(Mode m) { return m == RamMing.Mode.Close ? "May close" : m == RamMing.Mode.Never ? "Never touch" : "Compress only"; }
+        public static string Say(Mode m) { return L.T(m == RamMing.Mode.Close ? "May close|Μπορεί να κλείσει" : m == RamMing.Mode.Never ? "Never touch|Μην την αγγίζεις" : "Compress only|Μόνο συμπίεση"); }
     }
 
     /// <summary>One program that opens with Windows.</summary>
@@ -71,15 +71,15 @@ namespace RamMing
         public double Fade { get { return S.On ? 1 : .45; } }
         public string Ram { get { return back < 0 ? "" : Fmt.Size(back); } }
         public Visibility Lever { get { return S.Why == null ? Visibility.Visible : Visibility.Collapsed; } }
-        public string LeverName { get { return "Open " + S.Name + " with Windows"; } }
+        public string LeverName { get { return L.F("Open {0} with Windows|Άνοιγμα με τα Windows: {0}", S.Name); } }
         public string Status
         {
             get
             {
-                string now = S.Gone ? "The program is no longer there" : S.On ? (back < 0 ? "Opens with Windows" : "Running now") : "Off"; // what is small or left alone is not counted, so nothing is said about it
+                string off = L.T("Off|Κλειστή"), now = S.Gone ? L.T("The program is no longer there|Το πρόγραμμα δεν υπάρχει πια") : S.On ? L.T(back < 0 ? "Opens with Windows|Ανοίγει με τα Windows" : "Running now|Τρέχει τώρα") : off; // what is small or left alone is not counted, so nothing is said about it
                 if (S.Why != null) return now + ". " + S.Why;
-                if (S.Gone) return S.On ? now + ", so you can switch this off" : "Off. " + now;
-                return S.On ? now + (S.Miss == "" ? "" : ". When off, " + S.Miss) : "Off: " + (S.Miss == "" ? "opens only when you open it" : S.Miss);
+                if (S.Gone) return S.On ? now + L.T(", so you can switch this off|, οπότε μπορείς να το κλείσεις") : off + ". " + now;
+                return S.On ? now + (S.Miss == "" ? "" : L.T(". When off, |. Χωρίς αυτήν ") + S.Miss) : off + ": " + (S.Miss == "" ? L.T("opens only when you open it|ανοίγει μόνο όταν την ανοίγεις εσύ") : S.Miss);
             }
         }
 
@@ -104,7 +104,7 @@ namespace RamMing
         public LogLine(Happening h)
         {
             Time = h.At.ToString("HH:mm"); Title = h.Title;
-            Detail = string.Join(". ", new[] { h.Detail, h.ByItself ? "Automatic" : "" }.Where(s => s != ""));
+            Detail = string.Join(". ", new[] { h.Detail, h.ByItself ? L.T("Automatic|Αυτόματα") : "" }.Where(s => s != ""));
             Glyph = h.Kind == Kind.Compressed ? "\uE73F" : h.Kind == Kind.Closed ? "\uE711" : h.Kind == Kind.Problem ? "\uE7BA" : "\uE946";
             Color = h.Kind == Kind.Problem ? Paint.Hot : h.Kind == Kind.Info ? Paint.Dim : Paint.Ink;
         }
@@ -163,6 +163,7 @@ namespace RamMing
         void Close(string key, bool force, Action<CloseResult> then);
         IList<Starter> Starting();
         void Switch(Starter s, bool on);
+        void Speak(string lang);
     }
 
     sealed class Shell
@@ -203,7 +204,7 @@ namespace RamMing
             Get<ItemsControl>("Log").ItemsSource = log;
             Get<ItemsControl>("Start").ItemsSource = starts;
             Text("Caption", e.Label);
-            Text("About", "Version " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3) + ", by ATLAS-XV. Free and open source, under the MIT licence. No account. Ram-Ming itself sends nothing about you or your apps." + (Pack.On ? "\n\nTo remove it: Windows Settings, Apps, Ram-Ming, Uninstall. Its settings go too." : ""));
+            Text("About", L.F("Version {0}, by ATLAS-XV. Free and open source, under the MIT licence. No account. Ram-Ming itself sends nothing about you or your apps.|Έκδοση {0}, από τον ATLAS-XV. Δωρεάν και ανοιχτού κώδικα, με άδεια MIT. Χωρίς λογαριασμό. Το ίδιο το Ram-Ming δεν στέλνει τίποτα για σένα ή τις εφαρμογές σου.", Assembly.GetExecutingAssembly().GetName().Version.ToString(3)) + (Pack.On ? L.T("\n\nTo remove it: Windows Settings, Apps, Ram-Ming, Uninstall. Its settings go too.|\n\nΓια να το αφαιρέσεις: Ρυθμίσεις των Windows, Εφαρμογές, Ram-Ming, Κατάργηση εγκατάστασης. Φεύγουν και οι ρυθμίσεις του.") : ""));
 
             Click("Min", delegate { W.WindowState = WindowState.Minimized; });
             Click("Max", delegate { W.WindowState = W.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized; });
@@ -217,8 +218,8 @@ namespace RamMing
             Click("AskYes", delegate { Answer(true); });
             Click("AskNo", delegate { Answer(false); });
             Click("AskQuit", delegate { engine.Quit(); });
-            foreach (string b in new[] { "Terms", "AskTerms" }) Click(b, delegate { Read("terms.txt"); });
-            foreach (string b in new[] { "Privacy", "AskPrivacy" }) Click(b, delegate { Read("privacy.txt"); });
+            foreach (string b in new[] { "Terms", "AskTerms" }) Click(b, delegate { Read("terms"); });
+            foreach (string b in new[] { "Privacy", "AskPrivacy" }) Click(b, delegate { Read("privacy"); });
             Click("ReadDone", delegate { Reading(false); });
             Get<ItemsControl>("Apps").AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler((o, a) =>
             {
@@ -258,13 +259,12 @@ namespace RamMing
             Switch("Notify", on => engine.Change(s => s.Notify = on));
             Switch("Launchers", on => engine.Change(s => s.Launchers = on));
             Switch("Boot", on => { engine.Boot = on; Load(); });
+            Get<RadioButton>("LangEl").Checked += delegate { if (!loading) engine.Speak("el"); };
+            Get<RadioButton>("LangEn").Checked += delegate { if (!loading) engine.Speak("en"); };
+            Get<Button>("AskLang").Content = L.Greek ? "English" : "Ελληνικά"; // the other one, before there is anything to accept
+            Click("AskLang", delegate { engine.Speak(L.Greek ? "en" : "el"); });
             W.PreviewKeyDown += (o, a) => { if (a.Key != Key.Escape) return; if (Get<Grid>("Read").Visibility == Visibility.Visible) Reading(false); else if (answer != null && engine.S.Welcomed) Answer(false); a.Handled = true; }; // Escape is not a yes to the terms
-            W.StateChanged += delegate
-            {
-                bool full = W.WindowState == WindowState.Maximized; // a borderless window hangs over the edges when maximised
-                Get<Grid>("Main").Margin = full ? new Thickness(29, 7, 29, 25) : new Thickness(22, 0, 22, 18);
-                Get<Button>("Max").Content = full ? "\uE923" : "\uE922";
-            };
+            W.StateChanged += delegate { Edges(); };
             W.SourceInitialized += delegate
             {
                 IntPtr h = new WindowInteropHelper(W).Handle;
@@ -278,6 +278,13 @@ namespace RamMing
             foreach (Happening h in engine.Log) log.Add(new LogLine(h));
             Refresh();
             if (!engine.S.Welcomed) Welcome();
+        }
+
+        void Edges()
+        {
+            bool full = W.WindowState == WindowState.Maximized; // a borderless window hangs over the edges when maximised
+            Get<Grid>("Main").Margin = full ? new Thickness(29, 7, 29, 25) : new Thickness(22, 0, 22, 18);
+            Get<Button>("Max").Content = full ? "\uE923" : "\uE922";
         }
 
         void Click(string name, Action a) { Get<Button>(name).Click += delegate { a(); }; }
@@ -297,7 +304,19 @@ namespace RamMing
             Get<CheckBox>("Launchers").IsChecked = engine.S.Launchers;
             Get<CheckBox>("Boot").IsChecked = engine.Boot;
             Get<RadioButton>(engine.S.Pace.ToString()).IsChecked = true;
+            Get<RadioButton>(L.Greek ? "LangEl" : "LangEn").IsChecked = true;
             loading = false;
+        }
+
+        /// <summary>Takes the place of a window in the other language: that was chosen in Settings.</summary>
+        public void Follow(Shell old)
+        {
+            Rect at = old.W.RestoreBounds;
+            W.WindowStartupLocation = WindowStartupLocation.Manual;
+            W.Left = at.Left; W.Top = at.Top; W.Width = at.Width; W.Height = at.Height;
+            W.WindowState = old.W.WindowState;
+            Edges(); // before it is shown, Windows does not tell about the state
+            Get<RadioButton>("TabSet").IsChecked = true;
         }
 
         void Welcome()
@@ -305,10 +324,10 @@ namespace RamMing
             bool again = engine.S.Terms > 0; // accepted an older version of the terms
             Get<CheckBox>("AskBoot").IsChecked = !again || engine.Boot;
             Get<CheckBox>("AskLaunchers").IsChecked = engine.S.Launchers;
-            Ask(again ? "The terms have changed" : "Idle apps hog your RAM. Ram them.",
-                (again ? "Ram-Ming waits until you accept the new ones. The choices you made for your apps stay as they are." : "When RAM gets tight, Ram-Ming asks Windows to compress apps you are not using. They stay open, and may need a moment when you return.") +
-                "\n\nIt closes an app by itself only if you allowed it.",
-                "Accept and turn on", "Accept, keep it off", true, yes =>
+            Ask(L.T(again ? "The terms have changed|Οι όροι άλλαξαν" : "Idle apps hog your RAM. Ram them.|Οι αδρανείς εφαρμογές τρώνε τη RAM σου. Εμβόλισέ\u00A0τες."),
+                L.T(again ? "Ram-Ming waits until you accept the new ones. The choices you made for your apps stay as they are.|Το Ram-Ming περιμένει μέχρι να δεχτείς τους νέους. Οι επιλογές σου για τις εφαρμογές μένουν όπως είναι." : "When RAM gets tight, Ram-Ming asks Windows to compress apps you are not using. They stay open, and may need a moment when you return.|Όταν η RAM στενεύει, το Ram-Ming ζητά από τα Windows να συμπιέσουν τις εφαρμογές που δεν χρησιμοποιείς. Μένουν ανοιχτές και ίσως θέλουν μια στιγμή όταν επιστρέψεις.") +
+                L.T("\n\nIt closes an app by itself only if you allowed it.|\n\nΔεν κλείνει ποτέ μόνο του μια εφαρμογή, αν δεν το έχεις επιτρέψει."),
+                L.T("Accept and turn on|Αποδοχή και έναρξη"), L.T("Accept, keep it off|Μόνο αποδοχή"), true, yes =>
                 {
                     bool boot = Get<CheckBox>("AskBoot").IsChecked == true, launchers = Get<CheckBox>("AskLaunchers").IsChecked == true;
                     engine.Change(s => { s.Welcomed = true; s.Auto = yes; s.Launchers = launchers; });
@@ -338,7 +357,7 @@ namespace RamMing
         {
             StackPanel page = Get<StackPanel>("ReadPage");
             page.Children.Clear();
-            using (StreamReader r = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(name)))
+            using (StreamReader r = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(name + (L.Greek ? ".el.txt" : ".txt"))))
                 for (string line = r.ReadLine(); line != null; line = r.ReadLine())
                 {
                     if (line == "") continue;
@@ -392,18 +411,18 @@ namespace RamMing
                 Mode mine = mode;
                 if (r.Stays && mode == Mode.Close) continue;
                 Action set = delegate { engine.Change(s => s.Modes[key] = mine); line.Row.Mode = mine; line.Set(line.Row); };
-                Item(m, mode == Mode.Compress ? "Compress only" : mode == Mode.Close ? "May close, if compressing is not enough" : "Never touch", true, delegate
+                Item(m, mode == Mode.Close ? L.T("May close, if compressing is not enough|Μπορεί να κλείσει, αν δεν φτάνει η συμπίεση") : AppLine.Say(mode), true, delegate
                 {
                     if (mine != Mode.Close || r.Mode == Mode.Close) { set(); return; }
                     // the one choice that can cost something: say what, and take only a clear yes
-                    Ask("Let Ram-Ming close " + r.Name + "?", "When RAM is tight, or you press RAM IT, " + r.Name + " is closed without asking you again if it sits idle with no open window. " + (r.Note == "" ? "" : r.Note + ". ") + "Anything unsaved in it may be lost.\n\nYou can change this at any time.", "Allow it", "Keep it open", false, yes => { if (yes) set(); });
+                    Ask(L.F("Let Ram-Ming close {0}?|Να κλείνει το Ram-Ming την εφαρμογή {0};", r.Name), L.F("When RAM is tight, or you press RAM IT, {0} is closed without asking you again if it sits idle with no open window. |Όταν η RAM στενεύει ή πατάς RAM IT, το Ram-Ming κλείνει την εφαρμογή {0} χωρίς να ξαναρωτήσει, αν είναι αδρανής και δεν έχει ανοιχτό παράθυρο. ", r.Name) + (r.Note == "" ? "" : r.Note + ". ") + L.T("Anything unsaved in it may be lost.\n\nYou can change this at any time.|Ό,τι δεν έχεις αποθηκεύσει σε αυτήν μπορεί να χαθεί.\n\nΤο αλλάζεις όποτε θέλεις."), L.T("Allow it|Το επιτρέπω"), L.T("Keep it open|Να μένει ανοιχτή"), false, yes => { if (yes) set(); });
                 }).IsChecked = r.Mode == mode;
             }
             m.Items.Add(new Separator { Margin = new Thickness(0, 5, 0, 5), Background = Paint.Line });
-            Item(m, "Compress now", r.CanCompress, delegate { engine.Compress(key); });
-            Item(m, r.CanClose ? "Close now" : "Close now (not possible: " + (r.Why ?? "in use").ToLowerInvariant() + ")", r.CanClose, delegate
+            Item(m, L.T("Compress now|Συμπίεση τώρα"), r.CanCompress, delegate { engine.Compress(key); });
+            Item(m, r.CanClose ? L.T("Close now|Κλείσιμο τώρα") : L.F("Close now (not possible: {0})|Κλείσιμο τώρα (δεν γίνεται: {0})", (r.Why ?? L.T("In use|Σε χρήση")).ToLowerInvariant()), r.CanClose, delegate
             {
-                Ask("Close " + r.Name + "?", (r.Note == "" ? "" : r.Note + ". ") + (r.AtOnce ? "It is ended at once." : "It is asked to close normally, as when Windows shuts down. Anything unsaved in it may be lost."), "Close it", "Keep it", false, yes => { if (yes) CloseNow(r, false); });
+                Ask(L.F("Close {0}?|Να κλείσει η εφαρμογή {0};", r.Name), (r.Note == "" ? "" : r.Note + ". ") + L.T(r.AtOnce ? "It is ended at once.|Τερματίζεται αμέσως." : "It is asked to close normally, as when Windows shuts down. Anything unsaved in it may be lost.|Της ζητείται να κλείσει κανονικά, όπως όταν κλείνουν τα Windows. Ό,τι δεν έχεις αποθηκεύσει σε αυτήν μπορεί να χαθεί."), L.T("Close it|Κλείσε την"), L.T("Keep it|Άφησέ την"), false, yes => { if (yes) CloseNow(r, false); });
             });
             m.IsOpen = true;
         }
@@ -422,7 +441,7 @@ namespace RamMing
             {
                 if (answer != null) return; // another question is open: never swap it under the mouse. Activity says what happened
                 if (!force && (res == CloseResult.NoAnswer || res == CloseResult.StillOpen))
-                    Ask(r.Name + " did not close", "Force it? Anything unsaved in it will be lost.", "Force it to close", "Leave it", false, yes => { if (yes) CloseNow(r, true); });
+                    Ask(L.F("{0} did not close|Δεν έκλεισε: {0}", r.Name), L.T("Force it? Anything unsaved in it will be lost.|Να κλείσει αναγκαστικά; Ό,τι δεν έχεις αποθηκεύσει σε αυτήν θα χαθεί."), L.T("Force it to close|Αναγκαστικό κλείσιμο"), L.T("Leave it|Άφησέ την"), false, yes => { if (yes) CloseNow(r, true); });
             });
         }
 
@@ -434,7 +453,7 @@ namespace RamMing
             b.Visibility = u.Button == null ? Visibility.Collapsed : Visibility.Visible;
             b.IsEnabled = u.CanPress;
             Text("UpdateButton", u.Button ?? "");
-            Get<RadioButton>("TabSet").Content = u.State == UpdateState.Ready ? "Settings: update ready" : "Settings";
+            Get<RadioButton>("TabSet").Content = L.T(u.State == UpdateState.Ready ? "Settings: update ready|Ρυθμίσεις: νέα έκδοση" : "Settings|Ρυθμίσεις");
         }
 
         // ---- what opens with Windows
@@ -452,7 +471,7 @@ namespace RamMing
         {
             int on = starts.Count(l => l.On);
             long back = starts.Where(l => l.Counts).GroupBy(l => l.S.Key).Sum(g => g.First().Back); // a program can be there twice
-            Text("StartSum", on == 0 ? "Nothing opens by itself when you sign in." : (on == 1 ? "1 program opens" : on + " programs open") + " by " + (on == 1 ? "itself" : "themselves") + " when you sign in." + (back > 0 ? " What runs of them now holds about " + Fmt.Size(back) + "." : ""));
+            Text("StartSum", on == 0 ? L.T("Nothing opens by itself when you sign in.|Τίποτα δεν ανοίγει μόνο του όταν συνδέεσαι.") : L.F(on == 1 ? "1 program opens by itself when you sign in.|1 πρόγραμμα ανοίγει μόνο του όταν συνδέεσαι." : "{0} programs open by themselves when you sign in.|{0} προγράμματα ανοίγουν μόνα τους όταν συνδέεσαι.", on) + (back > 0 ? L.F(" What runs of them now holds about {0}.| Όσα από αυτά τρέχουν τώρα πιάνουν περίπου {0}.", Fmt.Size(back)) : ""));
         }
 
         // ---- news from the guard
@@ -467,18 +486,18 @@ namespace RamMing
         {
             Get<TextBlock>("NoLog").Visibility = log.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             Snapshot s = engine.Last;
-            if (s == null) { Text("State", "Counting…"); Get<Button>("Ram").IsEnabled = false; return; }
-            Text("Free", (s.Ram.Available / 1073741824.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
-            Text("Total", "of " + Fmt.Size(s.Ram.Total));
-            string[] words = { "Plenty of room", "Enough room", "RAM is tight", "RAM is very tight" }, glyphs = { "\uE73E", "\uE73E", "\uE7BA", "\uE7BA" };
-            Text("State", words[s.Plan.Level]);
+            if (s == null) { Text("State", L.T("Counting…|Μετράω…")); Get<Button>("Ram").IsEnabled = false; return; }
+            Text("Free", (s.Ram.Available / 1073741824.0).ToString("0.0", L.Culture));
+            Text("Total", L.F("of {0}|από {0}", Fmt.Size(s.Ram.Total)));
+            string[] words = { "Plenty of room|Άφθονος χώρος", "Enough room|Αρκετός χώρος", "RAM is tight|Η RAM στενεύει", "RAM is very tight|Η RAM τελειώνει" }, glyphs = { "\uE73E", "\uE73E", "\uE7BA", "\uE7BA" };
+            Text("State", L.T(words[s.Plan.Level]));
             TextBlock g = Get<TextBlock>("StateGlyph");
             g.Text = glyphs[s.Plan.Level];
             g.Foreground = s.Plan.Level >= 2 ? Paint.Hot : Paint.Cold;
             Text("Next", engine.Busy ?? s.Next);
             int n = s.Rows.Count(r => r.CanCompress || (r.Mode == Mode.Close && r.CanClose));
             Get<Button>("Ram").IsEnabled = engine.Busy == null && n > 0;
-            Text("RamWhat", engine.Busy != null ? "Working…" : n == 0 ? "Nothing idle to hit right now" : "Hit " + (n == 1 ? "1 idle app" : n + " idle apps") + " now");
+            Text("RamWhat", engine.Busy != null ? L.T("Working…|Δουλεύω…") : n == 0 ? L.T("Nothing idle to hit right now|Καμία αδρανής εφαρμογή τώρα") : L.F(n == 1 ? "Hit 1 idle app now|Χτύπα 1 αδρανή εφαρμογή τώρα" : "Hit {0} idle apps now|Χτύπα {0} αδρανείς εφαρμογές τώρα", n));
             map.Show(s);
             hour.Show(engine.History.Concat(new[] { new Sample { At = DateTime.Now, Free = s.Ram.Available } }).ToList(), engine.Log, s.Ram.Total);
 

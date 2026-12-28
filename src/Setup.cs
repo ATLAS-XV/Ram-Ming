@@ -24,6 +24,7 @@ namespace RamMing
         readonly Installer to;
         readonly bool remove;
         readonly string self, version, openWith, openHidden;
+        const string Remove = "Remove|Αφαίρεση", Again = "Try again|Δοκίμασε ξανά", Shut = "Close|Κλείσιμο", Failed = "That did not work|Κάτι δεν πήγε καλά";
         bool busy;
         Action yes;
 
@@ -55,21 +56,21 @@ namespace RamMing
             Get<Button>("Shut").Click += delegate { W.Close(); };
             Get<Button>("No").Click += delegate { W.Close(); };
             Get<Button>("Yes").Click += delegate { if (yes != null) yes(); };
-            Get<TextBlock>("Sub").Text = "by ATLAS-XV, beta " + version;
+            Get<TextBlock>("Sub").Text = L.F("by ATLAS-XV, beta {0}|από τον ATLAS-XV, beta {0}", version);
             Ask();
         }
 
-        /// <summary>One page of the window. An empty yes or where is not shown.</summary>
+        /// <summary>One page of the window, in both languages. An empty yes or where is not shown.</summary>
         void Page(string heading, string body, string where, string yesText, Action yes, string noText)
         {
-            Get<TextBlock>("Heading").Text = heading;
+            Get<TextBlock>("Heading").Text = L.T(heading);
             Get<TextBlock>("Body").Text = body;
             Get<TextBlock>("Where").Text = where;
             Get<TextBlock>("Where").Visibility = where == "" ? Visibility.Collapsed : Visibility.Visible;
-            Get<TextBlock>("YesText").Text = yesText;
+            Get<TextBlock>("YesText").Text = L.T(yesText);
             Get<Button>("Yes").Visibility = yesText == "" ? Visibility.Collapsed : Visibility.Visible;
-            Get<TextBlock>("NoText").Text = noText;
-            Get<CheckBox>("Forget").Visibility = remove && yesText == "Remove" ? Visibility.Visible : Visibility.Collapsed;
+            Get<TextBlock>("NoText").Text = L.T(noText);
+            Get<CheckBox>("Forget").Visibility = remove && yesText == Remove ? Visibility.Visible : Visibility.Collapsed;
             this.yes = yes;
         }
 
@@ -77,12 +78,12 @@ namespace RamMing
         {
             if (remove)
             {
-                Page("Remove Ram-Ming?", "This deletes the program and its entry in the Start menu. If Ram-Ming is running, it stops first.", to.Folder, "Remove", Go, "Keep it");
+                Page("Remove Ram-Ming?|Αφαίρεση του Ram-Ming;", L.T("This deletes the program and its entry in the Start menu. If Ram-Ming is running, it stops first.|Σβήνει το πρόγραμμα και τη θέση του στο μενού Έναρξης. Αν το Ram-Ming τρέχει, σταματά πρώτα."), to.Folder, Remove, Go, "Keep it|Να μείνει");
                 return;
             }
             string old = to.Installed;
-            if (old == null) Page("Install Ram-Ming", "It makes room in RAM by compressing apps you are not using.\n\nFree and open source. It is installed for you only and needs no administrator. It asks for your yes before it does anything.", "Goes to " + to.Folder, "Install", Go, "Cancel");
-            else Page("Update Ram-Ming", (old == version ? "Version " + version + " is already here. You can install it again." : "You have version " + old + ". This is version " + version + ".") + " Your settings stay as they are.\n\nIf Ram-Ming is running, it stops for a moment and comes back.", to.Folder, old == version ? "Install again" : "Update", Go, "Cancel");
+            if (old == null) Page("Install Ram-Ming|Εγκατάσταση Ram-Ming", L.T("It makes room in RAM by compressing apps you are not using.\n\nFree and open source. It is installed for you only and needs no administrator. It asks for your yes before it does anything.|Κάνει χώρο στη RAM συμπιέζοντας τις εφαρμογές που δεν χρησιμοποιείς.\n\nΔωρεάν και ανοιχτού κώδικα. Εγκαθίσταται μόνο για σένα και δεν χρειάζεται διαχειριστή. Σου ζητά το ναι σου πριν κάνει οτιδήποτε."), L.F("Goes to {0}|Θα μπει στο {0}", to.Folder), "Install|Εγκατάσταση", Go, "Cancel|Άκυρο");
+            else Page("Update Ram-Ming|Ενημέρωση Ram-Ming", L.F(old == version ? "Version {1} is already here. You can install it again.|Η έκδοση {1} υπάρχει ήδη. Μπορείς να την εγκαταστήσεις ξανά." : "You have version {0}. This is version {1}.|Έχεις την έκδοση {0}. Αυτή είναι η έκδοση {1}.", old, version) + L.T(" Your settings stay as they are.\n\nIf Ram-Ming is running, it stops for a moment and comes back.| Οι ρυθμίσεις σου μένουν όπως είναι.\n\nΑν το Ram-Ming τρέχει, σταματά για λίγο και ξανανοίγει."), to.Folder, old == version ? "Install again|Εγκατάσταση ξανά" : "Update|Ενημέρωση", Go, "Cancel|Άκυρο");
         }
 
         void Go()
@@ -90,7 +91,7 @@ namespace RamMing
             bool forget = Get<CheckBox>("Forget").IsChecked == true;
             busy = true;
             Get<Button>("Yes").IsEnabled = Get<Button>("No").IsEnabled = Get<Button>("Shut").IsEnabled = Get<CheckBox>("Forget").IsEnabled = false;
-            Get<TextBlock>("YesText").Text = remove ? "Removing…" : "Installing…";
+            Get<TextBlock>("YesText").Text = L.T(remove ? "Removing…|Αφαιρείται…" : "Installing…|Εγκαθίσταται…");
             bool had = to.Installed != null;
             DateTime began = DateTime.UtcNow;
             new Thread(delegate()
@@ -119,17 +120,17 @@ namespace RamMing
         {
             busy = false;
             Get<Button>("Yes").IsEnabled = Get<Button>("No").IsEnabled = Get<Button>("Shut").IsEnabled = Get<CheckBox>("Forget").IsEnabled = true;
-            if (wrong != null) Page("That did not work", wrong, to.Folder, "Try again", Go, "Close");
-            else if (!stopped) Page("Ram-Ming is still running", "Right-click its icon next to the clock and choose Quit. Then press Try again.", "", "Try again", Go, "Close");
-            else if (remove) { W.Closed += delegate { to.Sweep(self); }; Page("Ram-Ming is removed", "Thank you for trying it.", "", "", null, "Close"); }
-            else Page(had ? "Ram-Ming is up to date" : "Ram-Ming is installed", (ran ? "It is running again, next to the clock." : had ? "Your settings are as they were." : "You find it in the Start menu. The first time, it asks for your yes before it does anything.") + "\n\nTo remove it: Windows Settings, Apps, Ram-Ming.", "", "Open Ram-Ming", OpenApp, "Close");
+            if (wrong != null) Page(Failed, wrong, to.Folder, Again, Go, Shut);
+            else if (!stopped) Page("Ram-Ming is still running|Το Ram-Ming τρέχει ακόμα", L.T("Right-click its icon next to the clock and choose Quit. Then press Try again.|Κάνε δεξί κλικ στο εικονίδιό του δίπλα στο ρολόι και διάλεξε Έξοδος. Μετά πάτα Δοκίμασε ξανά."), "", Again, Go, Shut);
+            else if (remove) { W.Closed += delegate { to.Sweep(self); }; Page("Ram-Ming is removed|Το Ram-Ming αφαιρέθηκε", L.T("Thank you for trying it.|Ευχαριστούμε που το δοκίμασες."), "", "", null, Shut); }
+            else Page(had ? "Ram-Ming is up to date|Το Ram-Ming ενημερώθηκε" : "Ram-Ming is installed|Το Ram-Ming εγκαταστάθηκε", L.T(ran ? "It is running again, next to the clock.|Τρέχει ξανά, δίπλα στο ρολόι." : had ? "Your settings are as they were.|Οι ρυθμίσεις σου είναι όπως ήταν." : "You find it in the Start menu. The first time, it asks for your yes before it does anything.|Θα το βρεις στο μενού Έναρξης. Την πρώτη φορά ζητά το ναι σου πριν κάνει οτιδήποτε.") + L.T("\n\nTo remove it: Windows Settings, Apps, Ram-Ming.|\n\nΓια να το αφαιρέσεις: Ρυθμίσεις των Windows, Εφαρμογές, Ram-Ming."), "", "Open Ram-Ming|Άνοιγμα Ram-Ming", OpenApp, Shut);
             Get<Button>(remove && wrong == null && stopped ? "No" : "Yes").Focus();
         }
 
         void OpenApp()
         {
             try { to.Open(openWith); }
-            catch (Exception ex) { Page("That did not work", ex.Message, to.Folder, "Try again", OpenApp, "Close"); return; }
+            catch (Exception ex) { Page(Failed, ex.Message, to.Folder, Again, OpenApp, Shut); return; }
             W.Close();
         }
     }
@@ -139,7 +140,7 @@ namespace RamMing
         [DllImport("kernel32.dll")] static extern bool SetDefaultDllDirectories(uint where);
         [DllImport("kernel32.dll")] static extern bool SetProcessMitigationPolicy(int policy, ref uint flags, int size);
 
-        /// <summary>--uninstall: remove it. --test folder: try everything below that folder, away from the real program.</summary>
+        /// <summary>--uninstall: remove it. --test folder: try everything below that folder, away from the real program. --en, --el: the language.</summary>
         [STAThread]
         static void Main(string[] args)
         {
@@ -152,14 +153,15 @@ namespace RamMing
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         static void Start(string[] args)
         {
-            if (Launch.TooPowerful(Native.ElevationType()))
-            {
-                MessageBox.Show("Ram-Ming is installed for you only, and does not need an administrator.\n\nPlease start this file normally.", "Ram-Ming Setup");
-                return;
-            }
             int i = Array.IndexOf(args, "--test");
             string trial = i >= 0 && i + 1 < args.Length ? Path.GetFullPath(args[i + 1]) : null, self = Assembly.GetExecutingAssembly().Location;
             Installer to = trial == null ? Installer.Real() : Installer.Trial(trial);
+            L.Choose(args.Contains("--en") ? "en" : args.Contains("--el") ? "el" : Settings.Load(Path.Combine(to.SettingsFolder, "settings.txt")).Lang); // as chosen in the program, if it was here before
+            if (Launch.TooPowerful(Native.ElevationType()))
+            {
+                MessageBox.Show(L.T("Ram-Ming is installed for you only, and does not need an administrator.\n\nPlease start this file normally.|Το Ram-Ming εγκαθίσταται μόνο για σένα και δεν χρειάζεται διαχειριστή.\n\nΆνοιξε αυτό το αρχείο κανονικά."), "Ram-Ming Setup");
+                return;
+            }
             bool first;
             using (new Mutex(false, to.Signal + "-setup", out first))
             {

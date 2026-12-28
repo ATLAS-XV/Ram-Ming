@@ -10,6 +10,25 @@ using System.Threading;
 
 namespace RamMing
 {
+    /// <summary>Two languages. Each text stands in the code as "English|Greek", side by side, so that neither is forgotten.</summary>
+    public static class L
+    {
+        public static volatile bool Greek;
+        static readonly CultureInfo El = CultureInfo.GetCultureInfo("el-GR"), En = CultureInfo.InvariantCulture;
+        public static CultureInfo Culture { get { return Greek ? El : En; } }
+        public static string T(string both)
+        {
+            int i = both == null ? -1 : both.IndexOf('|');
+            return i < 0 ? both : Greek ? both.Substring(i + 1) : both.Substring(0, i);
+        }
+        public static string F(string both, params object[] a) { return string.Format(Culture, T(both), a); }
+        /// <summary>auto follows Windows: its language, or else the region it is set to.</summary>
+        public static void Choose(string setting)
+        {
+            Greek = setting == "el" || (setting != "en" && new[] { CultureInfo.InstalledUICulture, CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture }.Any(c => c.TwoLetterISOLanguageName == "el"));
+        }
+    }
+
     public sealed class Proc
     {
         public int Pid, Parent, Session;
@@ -76,11 +95,11 @@ namespace RamMing
         static readonly Regex Viewer = new Regex(@"^(brave|chrome|msedge|firefox|opera|vivaldi|vlc|mpc-hc64|mpc-be64|potplayermini64|netflix|microsoft\.media\.player)\.exe$", RegexOptions.IgnoreCase);
         static readonly string[] Vendors = { "common files", "microsoft", "google", "programs", "packages", "epic games", "electronic arts", "ubisoft" };
 
-        static Identity Make(string key, string name, string note) { return new Identity { Key = key, Name = name, Note = note }; }
-        static Identity Launcher(string key, string name) { return new Identity { Key = key, Name = name, Note = "Game downloads stop too", Launcher = true }; }
-        static Identity Locked(string key, string name, string why) { return new Identity { Key = key, Name = name, Lock = why }; }
-        static Identity System() { return Locked("windows", "Windows", "Part of Windows"); }
-        static Identity Playing(Proc p, string path) { return Locked("game:" + global::System.IO.Path.GetDirectoryName(path), Best(p, "Game"), "Running game"); }
+        static Identity Make(string key, string name, string note) { return new Identity { Key = key, Name = name, Note = L.T(note) }; }
+        static Identity Launcher(string key, string name) { return new Identity { Key = key, Name = name, Note = L.T("Game downloads stop too|Σταματούν και οι λήψεις παιχνιδιών"), Launcher = true }; }
+        static Identity Locked(string key, string name, string why) { return new Identity { Key = key, Name = name, Lock = L.T(why) }; }
+        static Identity System() { return Locked("windows", "Windows", "Part of Windows|Κομμάτι των Windows"); }
+        static Identity Playing(Proc p, string path) { return Locked("game:" + global::System.IO.Path.GetDirectoryName(path), Best(p, L.T("Game|Παιχνίδι")), "Running game|Παιχνίδι που τρέχει"); }
 
         // The parts of Windows that wait, unseen, until you open them. Only Windows can put programs in these folders, so the name is not a trick.
         static readonly Regex Resting = new Regex(@"^(systemapps\\[^\\]+\\(searchapp|searchhost|searchui|startmenuexperiencehost|shellexperiencehost)|immersivecontrolpanel\\systemsettings)\.exe$", RegexOptions.IgnoreCase);
@@ -108,11 +127,11 @@ namespace RamMing
         public static Identity Identify(Proc p)
         {
             string path = (p.Path ?? "").ToLowerInvariant();
-            if (path.StartsWith(Win) && Resting.IsMatch(path.Substring(Win.Length))) return new Identity { Key = "shell", Name = "Start menu and search", Keep = "Part of Windows" };
+            if (path.StartsWith(Win) && Resting.IsMatch(path.Substring(Win.Length))) return new Identity { Key = "shell", Name = L.T("Start menu and search|Μενού Έναρξης και αναζήτηση"), Keep = L.T("Part of Windows|Κομμάτι των Windows") };
             if (path == "" || path.StartsWith(Win)) return System();
             if (IsGame(path)) return Playing(p, path);
-            if (Security.IsMatch(p.Company + " " + p.Product + " " + p.Name)) return Locked("safe:" + Folder(path), Best(p, p.Name), "Security");
-            if (Care.IsMatch(p.Company + " " + p.Product + " " + p.Name)) return Locked("safe:" + Folder(path), Best(p, p.Name), "Must keep running");
+            if (Security.IsMatch(p.Company + " " + p.Product + " " + p.Name)) return Locked("safe:" + Folder(path), Best(p, p.Name), "Security|Ασφάλεια");
+            if (Care.IsMatch(p.Company + " " + p.Product + " " + p.Name)) return Locked("safe:" + Folder(path), Best(p, p.Name), "Must keep running|Πρέπει να τρέχει συνέχεια");
             if (path.Contains("\\windows defender")) return System();
 
             int w = path.IndexOf("\\windowsapps\\", StringComparison.Ordinal);
@@ -120,17 +139,17 @@ namespace RamMing
             {
                 string pkg = path.Substring(w + 13).Split('\\')[0].Split('_')[0];
                 bool real = path.StartsWith(Packages); // only Windows can put programs there, so the name is not a trick
-                if (pkg.StartsWith("openai.")) return Make("chatgpt", "ChatGPT", "Not if you left it working on something");
-                if (pkg == "claude") return Make("claude", "Claude", "It may be working on something for you");
+                if (pkg.StartsWith("openai.")) return Make("chatgpt", "ChatGPT", "Not if you left it working on something|Όχι αν την άφησες να δουλεύει κάτι");
+                if (pkg == "claude") return Make("claude", "Claude", "It may be working on something for you|Μπορεί να δουλεύει κάτι για σένα");
                 if (pkg == "microsoftwindows.client.webexperience" || pkg == "microsoft.widgetsplatformruntime" || pkg == "microsoft.startexperiencesapp")
                 {
-                    Identity id = Make("widgets", "Microsoft Widgets", "News and weather on the taskbar");
+                    Identity id = Make("widgets", "Microsoft Widgets", "News and weather on the taskbar|Νέα και καιρός στη γραμμή εργασιών");
                     id.KillSafe = real;
                     return id;
                 }
                 if (pkg == "microsoftwindows.crossdevice" || pkg == "microsoft.yourphone")
                 {
-                    Identity id = Make("phone", "Phone Link", "Phone notifications stop");
+                    Identity id = Make("phone", "Phone Link", "Phone notifications stop|Σταματούν οι ειδοποιήσεις του κινητού");
                     id.KillSafe = real;
                     return id;
                 }
@@ -138,7 +157,7 @@ namespace RamMing
                 if (p.Game && !IsViewer(p.Name)) return Playing(p, path);
                 return Make("pkg:" + pkg, Best(p, pkg), "");
             }
-            if (path.EndsWith("\\claude.exe") || path.Contains("\\appdata\\local\\claude")) return Make("claude", "Claude", "It may be working on something for you");
+            if (path.EndsWith("\\claude.exe") || path.Contains("\\appdata\\local\\claude")) return Make("claude", "Claude", "It may be working on something for you|Μπορεί να δουλεύει κάτι για σένα");
             if (path.Contains("\\steam\\steam") || path.Contains("\\steam\\bin\\"))
             {
                 Identity id = Launcher("steam", "Steam");
@@ -147,17 +166,17 @@ namespace RamMing
             }
             if (path.Contains("\\epic games\\")) return Launcher("epic", "Epic Games");
             if (path.Contains("\\wargaming.net\\gamecenter\\")) return Launcher("wargaming", "Wargaming Game Center");
-            if (path.Contains("\\appdata\\local\\discord")) return Make("discord", "Discord", "Messages and calls stop arriving");
+            if (path.Contains("\\appdata\\local\\discord")) return Make("discord", "Discord", "Messages and calls stop arriving|Δεν έρχονται μηνύματα και κλήσεις");
             if (path.Contains("\\microsoft onedrive\\") || path.Contains("\\microsoft\\onedrive\\"))
             {
-                Identity id = Make("onedrive", "OneDrive", "Your files stop syncing");
+                Identity id = Make("onedrive", "OneDrive", "Your files stop syncing|Τα αρχεία σου δεν συγχρονίζονται");
                 if (path.EndsWith("\\onedrive.exe")) { id.StopExe = p.Path; id.StopArgs = "/shutdown"; }
                 return id;
             }
-            if (path.Contains("\\proton\\drive\\")) return Make("protondrive", "Proton Drive", "Your files stop syncing");
+            if (path.Contains("\\proton\\drive\\")) return Make("protondrive", "Proton Drive", "Your files stop syncing|Τα αρχεία σου δεν συγχρονίζονται");
             if (path.Contains("\\clicktorun\\")) return System();
             if (p.Game && !IsViewer(p.Name)) return Playing(p, path); // after the launchers: they carry the same files
-            if (Hardware.IsMatch(p.Company) || Hardware.IsMatch(Folder(path))) return Locked("hw:" + Folder(path), Best(p, p.Name), "Runs your hardware");
+            if (Hardware.IsMatch(p.Company) || Hardware.IsMatch(Folder(path))) return Locked("hw:" + Folder(path), Best(p, p.Name), "Runs your hardware|Χρειάζεται για το υλικό σου");
             return Make("dir:" + Folder(path), Best(p, p.Name), "");
         }
 
@@ -280,6 +299,7 @@ namespace RamMing
         public string AcceptedOn = ""; // the day, as 2026-12-25
         public bool Welcomed { get { return Terms >= TermsNow; } set { Terms = value ? TermsNow : 0; AcceptedOn = value ? DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : ""; } }
         public bool Launchers; // forgotten game launchers may be closed: only after a yes
+        public string Lang = "auto"; // or en, or el
 
         /// <summary>Nothing is closed by itself unless the user allowed it: for this app, or for game launchers as a group.</summary>
         public Mode ModeOf(Identity id)
@@ -290,7 +310,7 @@ namespace RamMing
 
         public Settings Copy()
         {
-            return new Settings { Modes = new Dictionary<string, Mode>(Modes), Pace = Pace, Auto = Auto, Notify = Notify, Launchers = Launchers, Terms = Terms, AcceptedOn = AcceptedOn };
+            return new Settings { Modes = new Dictionary<string, Mode>(Modes), Pace = Pace, Auto = Auto, Notify = Notify, Launchers = Launchers, Lang = Lang, Terms = Terms, AcceptedOn = AcceptedOn };
         }
 
         public static Settings Load(string file)
@@ -317,6 +337,7 @@ namespace RamMing
                     if (k == "auto") s.Auto = v == "1";
                     if (k == "notify") s.Notify = v == "1";
                     if (k == "launchers") s.Launchers = v == "1";
+                    if (k == "lang" && (v == "en" || v == "el" || v == "auto")) s.Lang = v;
                     if (k == "terms") int.TryParse(v, out s.Terms);
                     if (k == "accepted") s.AcceptedOn = v;
                 }
@@ -331,7 +352,7 @@ namespace RamMing
         {
             Directory.CreateDirectory(Path.GetDirectoryName(file));
             string fresh = file + ".new"; // written whole first, so that a power cut cannot leave half a file
-            File.WriteAllLines(fresh, new[] { "pace=" + Pace, "auto=" + (Auto ? 1 : 0), "notify=" + (Notify ? 1 : 0), "launchers=" + (Launchers ? 1 : 0), "terms=" + Terms, "accepted=" + AcceptedOn }
+            File.WriteAllLines(fresh, new[] { "pace=" + Pace, "auto=" + (Auto ? 1 : 0), "notify=" + (Notify ? 1 : 0), "launchers=" + (Launchers ? 1 : 0), "lang=" + Lang, "terms=" + Terms, "accepted=" + AcceptedOn }
                 .Concat(Modes.OrderBy(m => m.Key).Select(m => "app:" + m.Key + "=" + m.Value)));
             if (File.Exists(file)) File.Replace(fresh, file, null); else File.Move(fresh, file);
         }
@@ -425,9 +446,9 @@ namespace RamMing
         /// <summary>What it is busy with in the background, or null when idle.</summary>
         public static string Working(AppGroup g)
         {
-            if (g.Audio) return "Using sound";
-            if (g.NetPerSec > BusyNet) return "Downloading or uploading";
-            if (g.CpuShare > (g.Id.Launcher ? LauncherCpu : IdleCpu)) return "Working in the background";
+            if (g.Audio) return L.T("Using sound|Χρησιμοποιεί ήχο");
+            if (g.NetPerSec > BusyNet) return L.T("Downloading or uploading|Κατεβάζει ή ανεβάζει");
+            if (g.CpuShare > (g.Id.Launcher ? LauncherCpu : IdleCpu)) return L.T("Working in the background|Δουλεύει στο παρασκήνιο");
             return null;
         }
 
@@ -435,10 +456,10 @@ namespace RamMing
         public static string NoClose(AppGroup g, bool gaming)
         {
             if (g.Id.Lock != null || g.Id.Keep != null) return g.Id.Lock ?? g.Id.Keep;
-            if (g.Front) return "In use";
-            if (g.HasWindow) return "Has an open window";
-            if (g.StartedGame) return "It started the game that is running"; // some games end with it
-            if (g.Id.Launcher && (g.StartedOthers || g.GameRunning || gaming)) return "A game may be running";
+            if (g.Front) return L.T("In use|Σε χρήση");
+            if (g.HasWindow) return L.T("Has an open window|Έχει ανοιχτό παράθυρο");
+            if (g.StartedGame) return L.T("It started the game that is running|Άνοιξε το παιχνίδι που τρέχει"); // some games end with it
+            if (g.Id.Launcher && (g.StartedOthers || g.GameRunning || gaming)) return L.T("A game may be running|Ίσως τρέχει παιχνίδι");
             return Working(g);
         }
 
@@ -458,20 +479,20 @@ namespace RamMing
         /// <summary>One short line about what the program is doing and what happens next.</summary>
         public static string Status(AppGroup g, Settings s, Memory m, DateTime now, bool gaming, Plan plan)
         {
-            if (g.Front) return "In use";
+            if (g.Front) return L.T("In use|Σε χρήση");
             string working = Working(g);
             if (working != null) return working;
             Mode mode = s.ModeOf(g.Id);
-            string idle = "Idle for " + Fmt.Minutes(Math.Floor((now - g.IdleSince).TotalMinutes));
-            if (mode == Mode.Never) return idle + ", left alone";
+            string idle = L.F("Idle for {0}|Αδρανής εδώ και {0}", Fmt.Minutes(Math.Floor((now - g.IdleSince).TotalMinutes)));
+            if (mode == Mode.Never) return idle + L.T(", left alone|, δεν την αγγίζω");
             long was = m.Was(g, now);
-            string head = was > 0 ? "Compressed from " + Fmt.Size(was) : idle;
+            string head = was > 0 ? L.F("Compressed from {0}|Συμπιεσμένη, ήταν {0}", Fmt.Size(was)) : idle;
             if (!s.Auto) return head;
-            if (mode == Mode.Close && NoClose(g, gaming) == null && m.KeepsComingBack(g.Key, now)) return "Keeps reopening, so I leave it for now";
-            if (mode == Mode.Close && NoClose(g, gaming) == null && m.RecentlyFailed(g.Key, now)) return "Would not close, so I leave it for now";
+            if (mode == Mode.Close && NoClose(g, gaming) == null && m.KeepsComingBack(g.Key, now)) return L.T("Keeps reopening, so I leave it for now|Ξανανοίγει συνέχεια, οπότε την αφήνω προς το παρόν");
+            if (mode == Mode.Close && NoClose(g, gaming) == null && m.RecentlyFailed(g.Key, now)) return L.T("Would not close, so I leave it for now|Δεν έκλεισε, οπότε την αφήνω προς το παρόν");
             bool close;
             double soon = Soon(g, s, m, now, gaming, plan, out close);
-            return double.IsInfinity(soon) ? head : head + (close ? ", closes " : ", compresses ") + In(soon);
+            return double.IsInfinity(soon) ? head : head + L.T(close ? ", closes |, κλείνει " : ", compresses |, συμπιέζεται ") + In(soon);
         }
 
         /// <summary>Minutes until something happens to it by itself, infinity for never. Compressing goes first when both are due.</summary>
@@ -483,19 +504,18 @@ namespace RamMing
             return Math.Min(c, x);
         }
 
-        static string In(double minutes) { return minutes <= 0 ? "next" : "in " + Fmt.Minutes(Math.Ceiling(minutes)); }
+        static string In(double minutes) { return minutes <= 0 ? L.T("next|αμέσως μετά") : L.F("in {0}|σε {0}", Fmt.Minutes(Math.Ceiling(minutes))); }
     }
 
     public static class Fmt
     {
-        static readonly CultureInfo En = CultureInfo.InvariantCulture;
         public static string Size(long bytes)
         {
             double mb = bytes / 1048576.0;
-            return mb >= 1000 ? (mb / 1024).ToString("0.0", En) + " GB" : Math.Round(mb).ToString("0", En) + " MB";
+            return mb >= 1000 ? (mb / 1024).ToString("0.0", L.Culture) + " GB" : Math.Round(mb).ToString("0", L.Culture) + " MB";
         }
         /// <summary>Always MB, so small differences show.</summary>
-        public static string Mb(long bytes) { return (bytes >> 20).ToString("#,0", En) + " MB"; }
-        public static string Minutes(double m) { return m < 1 ? "less than a minute" : m < 120 ? m.ToString("0", En) + " min" : Math.Floor(m / 60).ToString("0", En) + " hours"; }
+        public static string Mb(long bytes) { return (bytes >> 20).ToString("#,0", L.Culture) + " MB"; }
+        public static string Minutes(double m) { return m < 1 ? L.T("less than a minute|λιγότερο από 1 λεπτό") : m < 120 ? L.F(m < 1.5 ? "{0:0} min|{0:0} λεπτό" : "{0:0} min|{0:0} λεπτά", m) : L.F("{0:0} hours|{0:0} ώρες", Math.Floor(m / 60)); }
     }
 }

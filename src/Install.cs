@@ -96,7 +96,7 @@ namespace RamMing
             Put(Licence, licence.CopyTo);
             using (FileStream me = new FileStream(self, FileMode.Open, FileAccess.Read, FileShare.Read)) Put(Remover, me.CopyTo);
             Directory.CreateDirectory(Menu);
-            Shortcut.Write(Link, App, "Makes room in RAM");
+            Shortcut.Write(Link, App, L.T("Makes room in RAM|Κάνει χώρο στη RAM"));
             using (RegistryKey k = Registry.CurrentUser.CreateSubKey(Entry))
             {
                 k.SetValue("DisplayName", "Ram-Ming");

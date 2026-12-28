@@ -115,6 +115,18 @@
         </ControlTemplate></Setter.Value></Setter>
     </Style>
 
+    <Style x:Key="Seg" TargetType="RadioButton">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <a:Plate x:Name="p" Fill="{StaticResource Raised}" Cut="7"><ContentPresenter Margin="12,6,12,7" HorizontalAlignment="Center"/></a:Plate>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="p" Property="Fill" Value="#33404C"/></Trigger>
+            <Trigger Property="IsChecked" Value="True"><Setter TargetName="p" Property="Fill" Value="{StaticResource Hot}"/><Setter Property="Foreground" Value="#160A05"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
     <Style TargetType="ToolTip">
       <Setter Property="Foreground" Value="{StaticResource Ink}"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToolTip">
@@ -200,37 +212,37 @@
       <Grid.ColumnDefinitions><ColumnDefinition Width="312"/><ColumnDefinition Width="26"/><ColumnDefinition/></Grid.ColumnDefinitions>
 
       <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,-22,0">
-        <Button x:Name="Min" Style="{StaticResource Caption}" Content="&#xE921;" AutomationProperties.Name="Minimize"/>
-        <Button x:Name="Max" Style="{StaticResource Caption}" Content="&#xE922;" AutomationProperties.Name="Maximize"/>
-        <Button x:Name="Hide" Style="{StaticResource Caption}" Content="&#xE8BB;" ToolTip="Close the window. Ram-Ming keeps working next to the clock." AutomationProperties.Name="Close the window"/>
+        <Button x:Name="Min" Style="{StaticResource Caption}" Content="&#xE921;" AutomationProperties.Name="{a:S 'Minimize|Ελαχιστοποίηση'}"/>
+        <Button x:Name="Max" Style="{StaticResource Caption}" Content="&#xE922;" AutomationProperties.Name="{a:S 'Maximize|Μεγιστοποίηση'}"/>
+        <Button x:Name="Hide" Style="{StaticResource Caption}" Content="&#xE8BB;" ToolTip="{a:S 'Close the window. Ram-Ming keeps working next to the clock.|Κλείσιμο παραθύρου. Το Ram-Ming συνεχίζει δίπλα στο ρολόι.'}" AutomationProperties.Name="{a:S 'Close the window|Κλείσιμο παραθύρου'}"/>
       </StackPanel>
 
       <Grid Grid.RowSpan="2" Margin="0,14,0,0">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
-          <Image x:Name="Logo" Height="72" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Ram-Ming logo: one warship ramming another"/>
+          <Image x:Name="Logo" Height="72" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="{a:S 'Ram-Ming logo: one warship ramming another|Λογότυπο του Ram-Ming: ένα πολεμικό πλοίο εμβολίζει ένα άλλο'}"/>
           <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
             <TextBlock Style="{StaticResource Head}" FontSize="38" LineHeight="38" LineStackingStrategy="BlockLineHeight" Text="RAM-MING"/>
             <TextBlock x:Name="Caption" Foreground="{StaticResource Dim}"/>
           </StackPanel>
         </StackPanel>
         <StackPanel Grid.Row="1" Orientation="Horizontal">
-          <TextBlock x:Name="Free" Style="{StaticResource Head}" FontSize="84" LineHeight="76" LineStackingStrategy="BlockLineHeight" Text="0.0"/>
+          <TextBlock x:Name="Free" Style="{StaticResource Head}" FontSize="84" LineHeight="76" LineStackingStrategy="BlockLineHeight"/>
           <StackPanel VerticalAlignment="Bottom" Margin="12,0,0,8">
-            <TextBlock Style="{StaticResource Head}" FontSize="24" Text="GB FREE"/>
-            <TextBlock x:Name="Total" Foreground="{StaticResource Dim}" Text="of 0.0 GB"/>
+            <TextBlock Style="{StaticResource Head}" FontSize="24" Text="{a:S 'GB FREE|GB ΕΛΕΥΘΕΡΑ'}"/>
+            <TextBlock x:Name="Total" Foreground="{StaticResource Dim}"/>
           </StackPanel>
         </StackPanel>
         <StackPanel Grid.Row="2" Margin="0,12,0,14" MinHeight="64">
           <StackPanel Orientation="Horizontal"><TextBlock x:Name="StateGlyph" FontFamily="{StaticResource Glyph}" FontSize="15" Margin="0,2,8,0"/><TextBlock x:Name="State" FontWeight="SemiBold" FontSize="15"/></StackPanel>
           <TextBlock x:Name="Next" Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,3,0,0"/>
         </StackPanel>
-        <Button x:Name="Ram" Grid.Row="5" AutomationProperties.Name="Ram it: compress idle apps now, and close the ones you allowed" Style="{StaticResource Main}">
+        <Button x:Name="Ram" Grid.Row="5" AutomationProperties.Name="{a:S 'Ram it: compress idle apps now, and close the ones you allowed|RAM IT: συμπίεση των αδρανών εφαρμογών τώρα, και κλείσιμο όσων έχεις επιτρέψει'}" Style="{StaticResource Main}">
           <StackPanel><TextBlock Style="{StaticResource Head}" FontSize="32" Text="RAM IT"/><TextBlock x:Name="RamWhat" Text="" FontWeight="SemiBold" TextWrapping="Wrap"/></StackPanel>
         </Button>
-        <DockPanel Grid.Row="3" Margin="0,0,0,20"><TextBlock DockPanel.Dock="Top" Text="Free RAM, last hour" Foreground="{StaticResource Dim}" Margin="0,0,0,6"/><a:Hour x:Name="Hour"/></DockPanel>
-        <CheckBox x:Name="Auto" Grid.Row="4" AutomationProperties.Name="Automatic" Margin="0,0,0,18">
-          <StackPanel><TextBlock Text="Automatic" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Watches idle apps and acts by itself" Foreground="{StaticResource Dim}"/></StackPanel>
+        <DockPanel Grid.Row="3" Margin="0,0,0,20"><TextBlock DockPanel.Dock="Top" Text="{a:S 'Free RAM, last hour|Ελεύθερη RAM, τελευταία ώρα'}" Foreground="{StaticResource Dim}" Margin="0,0,0,6"/><a:Hour x:Name="Hour"/></DockPanel>
+        <CheckBox x:Name="Auto" Grid.Row="4" AutomationProperties.Name="{a:S 'Automatic|Αυτόματο'}" Margin="0,0,0,18">
+          <StackPanel><TextBlock Text="{a:S 'Automatic|Αυτόματο'}" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="{a:S 'Watches idle apps and acts by itself|Προσέχει και ενεργεί μόνο του'}" Foreground="{StaticResource Dim}"/></StackPanel>
         </CheckBox>
       </Grid>
 
@@ -238,32 +250,32 @@
         <Grid.RowDefinitions><RowDefinition Height="1.05*"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <a:Map x:Name="Map" Margin="0,2,0,0"/>
         <StackPanel x:Name="Tabs" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,14,0,10">
-          <RadioButton x:Name="TabApps" Style="{StaticResource Tab}" GroupName="tab" Content="Apps" IsChecked="True"/>
-          <RadioButton x:Name="TabLog" Style="{StaticResource Tab}" GroupName="tab" Content="Activity"/>
-          <RadioButton x:Name="TabStart" Style="{StaticResource Tab}" GroupName="tab" Content="Startup"/>
-          <RadioButton x:Name="TabSet" Style="{StaticResource Tab}" GroupName="tab" Content="Settings"/>
+          <RadioButton x:Name="TabApps" Style="{StaticResource Tab}" GroupName="tab" Content="{a:S 'Apps|Εφαρμογές'}" IsChecked="True"/>
+          <RadioButton x:Name="TabLog" Style="{StaticResource Tab}" GroupName="tab" Content="{a:S 'Activity|Ιστορικό'}"/>
+          <RadioButton x:Name="TabStart" Style="{StaticResource Tab}" GroupName="tab" Content="{a:S 'Startup|Εκκίνηση'}"/>
+          <RadioButton x:Name="TabSet" Style="{StaticResource Tab}" GroupName="tab" Content="{a:S 'Settings|Ρυθμίσεις'}"/>
         </StackPanel>
         <StackPanel x:Name="Legend" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,4,0,0">
-          <Rectangle Width="10" Height="10" Fill="#FF5A26"/><TextBlock Text="In use" Foreground="{StaticResource Dim}" Margin="7,0,16,0"/>
-          <Rectangle Width="10" Height="10" Fill="#5A646D"/><TextBlock Text="Cooling" Foreground="{StaticResource Dim}" Margin="7,0,16,0"/>
-          <Rectangle Width="10" Height="10" Fill="#4FA3DA"/><TextBlock Text="Idle" Foreground="{StaticResource Dim}" Margin="7,0,16,0"/>
-          <Rectangle Width="10" Height="10" Fill="#2C3742"/><TextBlock Text="Packed" Foreground="{StaticResource Dim}" Margin="7,0,0,0"/>
+          <Rectangle Width="10" Height="10" Fill="#FF5A26"/><TextBlock Text="{a:S 'In use|Σε χρήση'}" Foreground="{StaticResource Dim}" Margin="7,0,16,0"/>
+          <Rectangle Width="10" Height="10" Fill="#5A646D"/><TextBlock Text="{a:S 'Cooling|Κρυώνει'}" Foreground="{StaticResource Dim}" Margin="7,0,16,0"/>
+          <Rectangle Width="10" Height="10" Fill="#4FA3DA"/><TextBlock Text="{a:S 'Idle|Αδρανής'}" Foreground="{StaticResource Dim}" Margin="7,0,16,0"/>
+          <Rectangle Width="10" Height="10" Fill="#2C3742"/><TextBlock Text="{a:S 'Packed|Συμπίεση'}" Foreground="{StaticResource Dim}" Margin="7,0,0,0"/>
         </StackPanel>
         <ScrollViewer x:Name="PageApps" Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False">
           <StackPanel><ItemsControl x:Name="Apps" ItemTemplate="{StaticResource AppRow}" Focusable="False"/>
-            <TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,6,14,0" Text="Drivers, running games, the security, anti-cheat and accessibility apps it knows, and Windows are left alone, so they are not listed. Of Windows only the Start menu, search and Settings are compressed while you do not use them. For anything else choose Never touch."/></StackPanel>
+            <TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,6,14,0" Text="{a:S 'Drivers, running games, the security, anti-cheat and accessibility apps it knows, and Windows are left alone, so they are not listed. Of Windows only the Start menu, search and Settings are compressed while you do not use them. For anything else choose Never touch.|Δεν αγγίζει οδηγούς, παιχνίδια που τρέχουν, τα Windows, και τις εφαρμογές ασφάλειας, anti-cheat και προσβασιμότητας που γνωρίζει, οπότε δεν είναι στη λίστα. Από τα Windows συμπιέζει μόνο το μενού Έναρξης, την αναζήτηση και τις Ρυθμίσεις, όσο δεν τα χρησιμοποιείς. Για οτιδήποτε άλλο διάλεξε Μην την αγγίζεις.'}"/></StackPanel>
         </ScrollViewer>
         <ScrollViewer x:Name="PageLog" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
-          <StackPanel><TextBlock x:Name="NoLog" Text="Nothing yet. What I do shows up here until you quit, with free RAM before and after." Foreground="{StaticResource Dim}" TextWrapping="Wrap"/><ItemsControl x:Name="Log" ItemTemplate="{StaticResource LogRow}" Focusable="False"/></StackPanel>
+          <StackPanel><TextBlock x:Name="NoLog" Text="{a:S 'Nothing yet. What I do shows up here until you quit, with free RAM before and after.|Τίποτα ακόμα. Ό,τι κάνω φαίνεται εδώ μέχρι την έξοδο, με την ελεύθερη RAM πριν και μετά.'}" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/><ItemsControl x:Name="Log" ItemTemplate="{StaticResource LogRow}" Focusable="False"/></StackPanel>
         </ScrollViewer>
         <ScrollViewer x:Name="PageStart" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
           <StackPanel>
             <TextBlock x:Name="StartSum" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" Margin="0,0,14,0"/>
-            <TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,14,12" Text="Switch off what you do not need from the start. It stays installed and opens when you open it. This counts from your next sign-in: what runs now keeps running. The size is about what you get back without it."/>
+            <TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,14,12" Text="{a:S 'Switch off what you do not need from the start. It stays installed and opens when you open it. This counts from your next sign-in: what runs now keeps running. The size is about what you get back without it.|Κλείσε ό,τι δεν χρειάζεσαι από την αρχή. Μένει εγκατεστημένο και ανοίγει όταν το ανοίξεις εσύ. Ισχύει από την επόμενη σύνδεσή σου: ό,τι τρέχει τώρα συνεχίζει. Το μέγεθος είναι περίπου η RAM που κερδίζεις χωρίς αυτό.'}"/>
             <ItemsControl x:Name="Start" ItemTemplate="{StaticResource StartRow}" Focusable="False"/>
             <DockPanel Margin="0,6,8,0">
-              <Button x:Name="StartMore" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="14,0,0,0" VerticalAlignment="Center"><TextBlock Text="Windows Settings"/></Button>
-              <TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" VerticalAlignment="Center" Text="Apps from the Microsoft Store and programs set for everyone have their switch in Windows Settings."/>
+              <Button x:Name="StartMore" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="14,0,0,0" VerticalAlignment="Center"><TextBlock Text="{a:S 'Windows Settings|Ρυθμίσεις Windows'}"/></Button>
+              <TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" VerticalAlignment="Center" Text="{a:S 'Apps from the Microsoft Store and programs set for everyone have their switch in Windows Settings.|Οι εφαρμογές από το Microsoft Store και όσα ισχύουν για όλους έχουν τον διακόπτη τους στις Ρυθμίσεις των Windows.'}"/>
             </DockPanel>
           </StackPanel>
         </ScrollViewer>
@@ -271,20 +283,24 @@
           <Grid Margin="0,0,10,0">
             <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="28"/><ColumnDefinition/></Grid.ColumnDefinitions>
             <StackPanel>
-              <RadioButton x:Name="Gentle" Style="{StaticResource Choice}" GroupName="pace"><StackPanel><TextBlock Text="Gentle" FontWeight="SemiBold" FontSize="14"/><TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Text="Acts only when RAM is really tight"/></StackPanel></RadioButton>
-              <RadioButton x:Name="Balanced" Style="{StaticResource Choice}" GroupName="pace"><StackPanel><TextBlock Text="Balanced" FontWeight="SemiBold" FontSize="14"/><TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Text="Leaves everything alone while there is room"/></StackPanel></RadioButton>
-              <RadioButton x:Name="Eager" Style="{StaticResource Choice}" GroupName="pace"><StackPanel><TextBlock Text="Ramming speed" FontWeight="SemiBold" FontSize="14"/><TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Text="Hits idle apps early. They need a moment when you return"/></StackPanel></RadioButton>
-              <CheckBox x:Name="Launchers" AutomationProperties.Name="Close forgotten game launchers" Margin="0,12,0,4"><StackPanel><TextBlock Text="Close forgotten game launchers" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="When RAM is tight or you press RAM IT. Their downloads stop. A choice you made for one app counts first" TextWrapping="Wrap" Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
+              <RadioButton x:Name="Gentle" Style="{StaticResource Choice}" GroupName="pace"><StackPanel><TextBlock Text="{a:S 'Gentle|Ήπια'}" FontWeight="SemiBold" FontSize="14"/><TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Text="{a:S 'Acts only when RAM is really tight|Ενεργεί μόνο όταν η RAM τελειώνει'}"/></StackPanel></RadioButton>
+              <RadioButton x:Name="Balanced" Style="{StaticResource Choice}" GroupName="pace"><StackPanel><TextBlock Text="{a:S 'Balanced|Ισορροπημένα'}" FontWeight="SemiBold" FontSize="14"/><TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Text="{a:S 'Leaves everything alone while there is room|Δεν αγγίζει τίποτα όσο υπάρχει χώρος'}"/></StackPanel></RadioButton>
+              <RadioButton x:Name="Eager" Style="{StaticResource Choice}" GroupName="pace"><StackPanel><TextBlock Text="{a:S 'Ramming speed|Ταχύτητα εμβολισμού'}" FontWeight="SemiBold" FontSize="14"/><TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Text="{a:S 'Hits idle apps early. They need a moment when you return|Χτυπά νωρίς τις αδρανείς εφαρμογές. Θέλουν μια στιγμή όταν επιστρέψεις'}"/></StackPanel></RadioButton>
+              <CheckBox x:Name="Launchers" AutomationProperties.Name="{a:S 'Close forgotten game launchers|Κλείσιμο ξεχασμένων launcher παιχνιδιών'}" Margin="0,12,0,4"><StackPanel><TextBlock Text="{a:S 'Close forgotten game launchers|Κλείσιμο ξεχασμένων launcher παιχνιδιών'}" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="{a:S 'When RAM is tight or you press RAM IT. Their downloads stop. A choice you made for one app counts first|Όταν η RAM στενεύει ή πατάς RAM IT. Οι λήψεις τους σταματούν. Η επιλογή σου για μια εφαρμογή μετράει πρώτη'}" TextWrapping="Wrap" Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
             </StackPanel>
             <StackPanel Grid.Column="2">
-              <CheckBox x:Name="Boot" AutomationProperties.Name="Start with Windows" Margin="0,8,0,18"><StackPanel><TextBlock Text="Start with Windows" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="Runs hidden, next to the clock" Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
-              <CheckBox x:Name="Notify" AutomationProperties.Name="Notifications"><StackPanel><TextBlock Text="Notifications" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="When an app is closed or an update is ready" TextWrapping="Wrap" Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
+              <CheckBox x:Name="Boot" AutomationProperties.Name="{a:S 'Start with Windows|Έναρξη με τα Windows'}" Margin="0,8,0,18"><StackPanel><TextBlock Text="{a:S 'Start with Windows|Έναρξη με τα Windows'}" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="{a:S 'Runs hidden, next to the clock|Τρέχει κρυφά, δίπλα στο ρολόι'}" TextWrapping="Wrap" Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
+              <CheckBox x:Name="Notify" AutomationProperties.Name="{a:S 'Notifications|Ειδοποιήσεις'}"><StackPanel><TextBlock Text="{a:S 'Notifications|Ειδοποιήσεις'}" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="{a:S 'When an app is closed or an update is ready|Όταν κλείνει μια εφαρμογή ή υπάρχει νέα έκδοση'}" TextWrapping="Wrap" Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
+              <DockPanel Margin="0,18,0,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><RadioButton x:Name="LangEl" Style="{StaticResource Seg}" GroupName="lang" Content="Ελληνικά" Margin="0,0,6,0"/><RadioButton x:Name="LangEn" Style="{StaticResource Seg}" GroupName="lang" Content="English"/></StackPanel>
+                <TextBlock Text="{a:S 'Language|Γλώσσα'}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+              </DockPanel>
               <DockPanel Margin="0,18,0,0">
                 <Button x:Name="Update" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="14,0,0,0" VerticalAlignment="Center"><TextBlock x:Name="UpdateButton"/></Button>
-                <StackPanel><TextBlock Text="Updates" FontWeight="SemiBold" FontSize="14"/><TextBlock x:Name="UpdateText" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/></StackPanel>
+                <StackPanel><TextBlock Text="{a:S 'Updates|Ενημερώσεις'}" FontWeight="SemiBold" FontSize="14"/><TextBlock x:Name="UpdateText" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/></StackPanel>
               </DockPanel>
               <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
-                <Button x:Name="Terms" Style="{StaticResource Link}" Content="Licence and terms"/><Button x:Name="Privacy" Style="{StaticResource Link}" Content="Privacy policy" Margin="22,0,0,0"/>
+                <Button x:Name="Terms" Style="{StaticResource Link}" Content="{a:S 'Licence and terms|Άδεια και όροι'}"/><Button x:Name="Privacy" Style="{StaticResource Link}" Content="{a:S 'Privacy policy|Πολιτική απορρήτου'}" Margin="22,0,0,0"/>
               </StackPanel>
               <TextBlock x:Name="About" Foreground="{StaticResource Dim}" Margin="0,8,0,0" TextWrapping="Wrap"/>
             </StackPanel>
@@ -299,16 +315,16 @@
           <DockPanel><Image x:Name="AskLogo" Height="150" Margin="0,0,24,8" RenderOptions.BitmapScalingMode="HighQuality"/>
           <TextBlock x:Name="AskTitle" Style="{StaticResource Head}" FontSize="36" TextWrapping="Wrap" VerticalAlignment="Center"/></DockPanel>
           <TextBlock x:Name="AskText" FontSize="14" LineHeight="21" TextWrapping="Wrap" Margin="0,12,0,0"/>
-          <CheckBox x:Name="AskLaunchers" AutomationProperties.Name="Close forgotten game launchers" Margin="0,18,0,0"><StackPanel><TextBlock Text="Close forgotten game launchers" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="When RAM is tight or you press RAM IT. Their downloads stop." TextWrapping="Wrap" Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
-          <CheckBox x:Name="AskBoot" AutomationProperties.Name="Start with Windows" Margin="0,14,0,0" IsChecked="True"><StackPanel><TextBlock Text="Start with Windows" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="Runs hidden, next to the clock. You never have to open it." Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
+          <CheckBox x:Name="AskLaunchers" AutomationProperties.Name="{a:S 'Close forgotten game launchers|Κλείσιμο ξεχασμένων launcher παιχνιδιών'}" Margin="0,18,0,0"><StackPanel><TextBlock Text="{a:S 'Close forgotten game launchers|Κλείσιμο ξεχασμένων launcher παιχνιδιών'}" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="{a:S 'When RAM is tight or you press RAM IT. Their downloads stop.|Όταν η RAM στενεύει ή πατάς RAM IT. Οι λήψεις τους σταματούν.'}" TextWrapping="Wrap" Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
+          <CheckBox x:Name="AskBoot" AutomationProperties.Name="{a:S 'Start with Windows|Έναρξη με τα Windows'}" Margin="0,14,0,0" IsChecked="True"><StackPanel><TextBlock Text="{a:S 'Start with Windows|Έναρξη με τα Windows'}" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="{a:S 'Runs hidden, next to the clock. You never have to open it.|Τρέχει κρυφά, δίπλα στο ρολόι. Δεν χρειάζεται να το ανοίγεις.'}" TextWrapping="Wrap" Foreground="{StaticResource Dim}"/></StackPanel></CheckBox>
           <StackPanel x:Name="AskLegal" Margin="0,18,0,0">
-            <TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Text="Free and open source, by ATLAS-XV. This is a beta: save your work often. Accept means that you agree to the terms. The privacy policy says what Ram-Ming looks at."/>
-            <StackPanel Orientation="Horizontal"><Button x:Name="AskTerms" Style="{StaticResource Link}" Content="Licence and terms"/><Button x:Name="AskPrivacy" Style="{StaticResource Link}" Content="Privacy policy" Margin="22,0,0,0"/></StackPanel>
+            <TextBlock Foreground="{StaticResource Dim}" TextWrapping="Wrap" Text="{a:S 'Free and open source, by ATLAS-XV. This is a beta: save your work often. Accept means that you agree to the terms. The privacy policy says what Ram-Ming looks at.|Δωρεάν και ανοιχτού κώδικα, από τον ATLAS-XV. Είναι beta: αποθήκευε συχνά τη δουλειά σου. Με την αποδοχή συμφωνείς με τους όρους. Η πολιτική απορρήτου λέει τι κοιτάζει το Ram-Ming.'}"/>
+            <StackPanel Orientation="Horizontal"><Button x:Name="AskTerms" Style="{StaticResource Link}" Content="{a:S 'Licence and terms|Άδεια και όροι'}"/><Button x:Name="AskPrivacy" Style="{StaticResource Link}" Content="{a:S 'Privacy policy|Πολιτική απορρήτου'}" Margin="22,0,0,0"/><Button x:Name="AskLang" Style="{StaticResource Link}" Margin="22,0,0,0"/></StackPanel>
           </StackPanel>
           <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
             <Button x:Name="AskYes" Style="{StaticResource Main}" Margin="0,0,12,0"><TextBlock x:Name="AskYesText" FontWeight="SemiBold" FontSize="15"/></Button>
             <Button x:Name="AskNo" Style="{StaticResource Quiet}"><TextBlock x:Name="AskNoText" FontSize="15" Margin="6,0,6,0"/></Button>
-            <Button x:Name="AskQuit" Style="{StaticResource Quiet}" Margin="12,0,0,0"><TextBlock Text="Quit" FontSize="15" Margin="6,0,6,0"/></Button>
+            <Button x:Name="AskQuit" Style="{StaticResource Quiet}" Margin="12,0,0,0"><TextBlock Text="{a:S 'Quit|Έξοδος'}" FontSize="15" Margin="6,0,6,0"/></Button>
           </StackPanel>
         </StackPanel></ScrollViewer>
       </a:Plate>
@@ -318,7 +334,7 @@
       <a:Plate Fill="#1C242C" Cut="24" MaxWidth="700" Margin="40,30,40,30">
         <DockPanel Margin="34,28,24,28">
           <TextBlock x:Name="ReadTitle" DockPanel.Dock="Top" Style="{StaticResource Head}" FontSize="32" TextWrapping="Wrap" Margin="0,0,0,10"/>
-          <Button x:Name="ReadDone" DockPanel.Dock="Bottom" Style="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="0,18,0,0"><TextBlock Text="Back" FontSize="15" Margin="10,0,10,0"/></Button>
+          <Button x:Name="ReadDone" DockPanel.Dock="Bottom" Style="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="0,18,0,0"><TextBlock Text="{a:S 'Back|Πίσω'}" FontSize="15" Margin="10,0,10,0"/></Button>
           <ScrollViewer x:Name="ReadScroll" VerticalScrollBarVisibility="Auto" Focusable="True" FocusVisualStyle="{x:Null}"><StackPanel x:Name="ReadPage"/></ScrollViewer>
         </DockPanel>
       </a:Plate>

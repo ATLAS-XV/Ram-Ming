@@ -16,7 +16,7 @@ if (-not $NoApp) {
     $wpf = 'PresentationCore', 'PresentationFramework', 'WindowsBase' | ForEach-Object { "/reference:$net\WPF\$_.dll" }
     $store = "/reference:$net\System.Runtime.dll", "/reference:$net\System.Runtime.InteropServices.WindowsRuntime.dll", "/reference:$env:windir\System32\WinMetadata\Windows.ApplicationModel.winmd", "/reference:$env:windir\System32\WinMetadata\Windows.Foundation.winmd", "/reference:$env:windir\System32\WinMetadata\Windows.Services.winmd"
     $app = 'About.cs', 'App.cs', 'Update.cs', 'Pack.cs', 'Shell.cs', 'Look.cs', 'Demo.cs' | ForEach-Object { Join-Path $src $_ }
-    & $csc $common /target:winexe "/out:$out" $wpf $store "/resource:$src\logo.png,logo.png" "/resource:$src\terms.txt,terms.txt" "/resource:$src\privacy.txt,privacy.txt" "/resource:$src\home.txt,home.txt" "/reference:$net\System.Xaml.dll" "/reference:$net\WPF\WindowsFormsIntegration.dll" "/win32icon:$ico" "/win32manifest:$src\app.manifest" "/resource:$src\Window.xaml,Window.xaml" "/resource:$ico,app.ico" $lib $app
+    & $csc $common /target:winexe "/out:$out" $wpf $store "/resource:$src\logo.png,logo.png" "/resource:$src\terms.txt,terms.txt" "/resource:$src\privacy.txt,privacy.txt" "/resource:$src\terms.el.txt,terms.el.txt" "/resource:$src\privacy.el.txt,privacy.el.txt" "/resource:$src\home.txt,home.txt" "/reference:$net\System.Xaml.dll" "/reference:$net\WPF\WindowsFormsIntegration.dll" "/win32icon:$ico" "/win32manifest:$src\app.manifest" "/resource:$src\Window.xaml,Window.xaml" "/resource:$ico,app.ico" $lib $app
     if ($LASTEXITCODE) { throw 'app build failed' }
     "built Ram-Ming.exe: $([math]::Round((Get-Item -LiteralPath $out).Length / 1KB)) KB"
     if ($Setup) {

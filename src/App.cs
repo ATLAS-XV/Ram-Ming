@@ -22,13 +22,13 @@ namespace RamMing
         [DllImport("psapi.dll")] static extern bool EmptyWorkingSet(IntPtr h);
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", RunName = "Ram-Ming";
 
-        readonly string file;
+        readonly string file, label;
         readonly Guard guard;
         readonly Control ui = new Control(); // only for getting back to the window thread
         readonly ConcurrentQueue<Action> jobs = new ConcurrentQueue<Action>();
         readonly AutoResetEvent wake = new AutoResetEvent(false);
         readonly NotifyIcon tray = new NotifyIcon();
-        readonly ToolStripMenuItem pause = new ToolStripMenuItem("Automatic");
+        readonly ToolStripMenuItem reveal = new ToolStripMenuItem(), hit = new ToolStripMenuItem(), pause = new ToolStripMenuItem(), quit = new ToolStripMenuItem();
         Shell shell;
         volatile bool stop, open;
         bool told, testBoot, watching;
@@ -39,21 +39,21 @@ namespace RamMing
         public IList<Sample> History { get; internal set; }
         public IList<Happening> Log { get; private set; }
         public bool Test { get; private set; }
-        public string Label { get; private set; }
+        public string Label { get { return L.T(label); } }
         public Updater Updates { get; private set; }
         internal Func<IList<Starter>> Starts;
-        readonly Starters starters = new Starters { NoSwitch = Pack.On ? "Has its switch in Windows Settings" : null }; // what a Windows package writes there, Windows does not see
+        readonly Starters starters = new Starters { NoSwitch = Pack.On ? "Has its switch in Windows Settings|Έχει τον διακόπτη της στις Ρυθμίσεις των Windows" : null }; // what a Windows package writes there, Windows does not see
         readonly System.Windows.Forms.Timer daily = new System.Windows.Forms.Timer { Interval = 2 * 60 * 1000 }; // soon after the start, then once a day
 
         public App(string file, bool test, string label, Guard g, Updater updates, bool hidden)
         {
             this.file = file;
             Test = test;
-            Label = label;
+            this.label = label;
             Updates = updates;
             Updates.Ui = Ui;
             Updates.Changed = delegate { if (shell != null) shell.ShowUpdate(); };
-            Updates.Found = delegate { if (S.Notify && (Last == null || !Last.Fullscreen)) tray.ShowBalloonTip(5000, "A new version of Ram-Ming is ready", "Open Ram-Ming, Settings, to install it.", ToolTipIcon.None); };
+            Updates.Found = delegate { if (S.Notify && (Last == null || !Last.Fullscreen)) tray.ShowBalloonTip(5000, L.T("A new version of Ram-Ming is ready|Υπάρχει νέα έκδοση του Ram-Ming"), L.T("Open Ram-Ming, Settings, to install it.|Για εγκατάσταση, άνοιξε το Ram-Ming και πήγαινε στις Ρυθμίσεις."), ToolTipIcon.None); };
             daily.Tick += delegate { if (!S.Welcomed) return; daily.Interval = 24 * 60 * 60 * 1000; Updates.Check(true); };
             if (Pack.On) { daily.Start(); Pack.ComeBackAfterUpdate(); }
             guard = g;
@@ -67,11 +67,11 @@ namespace RamMing
             Watch();
 
             ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Items.Add("Open Ram-Ming", null, delegate { Reveal(); });
-            menu.Items.Add("Ram it now", null, delegate { MakeRoom(); });
-            menu.Items.Add(pause);
-            menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Quit", null, delegate { Quit(); });
+            menu.Items.AddRange(new ToolStripItem[] { reveal, hit, pause, new ToolStripSeparator(), quit });
+            Words();
+            reveal.Click += delegate { Reveal(); };
+            hit.Click += delegate { MakeRoom(); };
+            quit.Click += delegate { Quit(); };
             menu.Opening += delegate { pause.Checked = S.Auto; };
             pause.Click += delegate { if (!S.Welcomed) { Reveal(); return; } Change(s => s.Auto = !s.Auto); if (shell != null) { shell.Load(); shell.Refresh(); } };
             using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("app.ico")) tray.Icon = new Icon(s, SystemInformation.SmallIconSize);
@@ -84,6 +84,8 @@ namespace RamMing
             new Thread(Work) { IsBackground = true, Name = "guard" }.Start();
             if (!hidden || !S.Welcomed) Reveal(); else Slim();
         }
+
+        void Words() { reveal.Text = L.T("Open Ram-Ming|Άνοιγμα Ram-Ming"); hit.Text = L.T("Ram it now|RAM IT τώρα"); pause.Text = L.T("Automatic|Αυτόματο"); quit.Text = L.T("Quit|Έξοδος"); }
 
         /// <summary>Notices quick visits to a window, but only once the terms are accepted.</summary>
         void Watch()
@@ -108,7 +110,7 @@ namespace RamMing
                         Ui(delegate { Seen(s); });
                     }
                 }
-                catch (Exception ex) { string m = ex.Message; Ui(delegate { Note(new Happening { Kind = Kind.Problem, Title = "Something went wrong", Detail = m }); }); }
+                catch (Exception ex) { string m = ex.Message; Ui(delegate { Note(new Happening { Kind = Kind.Problem, Title = L.T("Something went wrong|Κάτι πήγε στραβά"), Detail = m }); }); }
                 wake.WaitOne(open ? 3000 : 10000);
             }
         }
@@ -122,7 +124,7 @@ namespace RamMing
             DateTime now = DateTime.Now;
             if (History.Count == 0 || (now - History[History.Count - 1].At).TotalSeconds >= 9) History.Add(new Sample { At = now, Free = s.Ram.Available });
             while (History.Count > 0 && (now - History[0].At).TotalMinutes > 60) History.RemoveAt(0);
-            tray.Text = "Ram-Ming: " + Fmt.Size(s.Ram.Available) + " free of " + Fmt.Size(s.Ram.Total);
+            tray.Text = L.F("Ram-Ming: {0} free of {1}|Ram-Ming: {0} ελεύθερα από {1}", Fmt.Size(s.Ram.Available), Fmt.Size(s.Ram.Total));
             if (shell != null) shell.Refresh();
         }
 
@@ -142,7 +144,7 @@ namespace RamMing
             guard.S = s;
             Watch();
             try { s.Save(file); }
-            catch (Exception ex) { Note(new Happening { Kind = Kind.Problem, Title = "Settings were not saved", Detail = ex.Message }); }
+            catch (Exception ex) { Note(new Happening { Kind = Kind.Problem, Title = L.T("Settings were not saved|Οι ρυθμίσεις δεν αποθηκεύτηκαν"), Detail = ex.Message }); }
             wake.Set();
         }
 
@@ -153,7 +155,7 @@ namespace RamMing
         public IList<Starter> Starting()
         {
             try { return Starts(); }
-            catch (Exception ex) { Note(new Happening { Kind = Kind.Problem, Title = "Could not read what opens with Windows", Detail = ex.Message }); return new Starter[0]; }
+            catch (Exception ex) { Note(new Happening { Kind = Kind.Problem, Title = L.T("Could not read what opens with Windows|Δεν μπόρεσα να διαβάσω τι ανοίγει με τα Windows"), Detail = ex.Message }); return new Starter[0]; }
         }
 
         public void Switch(Starter s, bool on)
@@ -162,9 +164,9 @@ namespace RamMing
             try
             {
                 starters.Switch(s, on);
-                Note(new Happening { Kind = Kind.Info, Title = s.Name + (on ? " opens with Windows again" : " no longer opens with Windows"), Detail = "From your next sign-in. You can change it back in Startup" });
+                Note(new Happening { Kind = Kind.Info, Title = L.F(on ? "{0} opens with Windows again|Ανοίγει ξανά με τα Windows: {0}" : "{0} no longer opens with Windows|Δεν ανοίγει πια με τα Windows: {0}", s.Name), Detail = L.T("From your next sign-in. You can change it back in Startup|Από την επόμενη σύνδεσή σου. Το αλλάζεις πάλι στην Εκκίνηση") });
             }
-            catch (Exception ex) { Note(new Happening { Kind = Kind.Problem, Title = "Could not change what opens with Windows", Detail = ex.Message }); }
+            catch (Exception ex) { Note(new Happening { Kind = Kind.Problem, Title = L.T("Could not change what opens with Windows|Δεν μπόρεσα να αλλάξω τι ανοίγει με τα Windows"), Detail = ex.Message }); }
         }
 
         static string Command { get { return "\"" + Application.ExecutablePath + "\" --tray"; } }
@@ -183,7 +185,7 @@ namespace RamMing
                 {
                     if (Pack.On)
                     {
-                        if (!Pack.SetBoot(value)) Note(new Happening { Kind = Kind.Problem, Title = "Windows keeps this switched off", Detail = "Turn Ram-Ming on in Windows Settings, Apps, Startup" });
+                        if (!Pack.SetBoot(value)) Note(new Happening { Kind = Kind.Problem, Title = L.T("Windows keeps this switched off|Τα Windows το κρατούν κλειστό"), Detail = L.T("Turn Ram-Ming on in Windows Settings, Apps, Startup|Άνοιξε το Ram-Ming στις Ρυθμίσεις των Windows, Εφαρμογές, Εκκίνηση") });
                         return;
                     }
                     using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RunKey))
@@ -191,30 +193,50 @@ namespace RamMing
                         if (value) k.SetValue(RunName, Command); else k.DeleteValue(RunName, false);
                     }
                 }
-                catch (Exception ex) { Note(new Happening { Kind = Kind.Problem, Title = "Could not change what starts with Windows", Detail = ex.Message }); }
+                catch (Exception ex) { Note(new Happening { Kind = Kind.Problem, Title = L.T("Could not change what starts with Windows|Δεν μπόρεσα να αλλάξω την έναρξη με τα Windows"), Detail = ex.Message }); }
             }
         }
 
         // ---- opening, hiding, leaving
         public void Reveal()
         {
-            if (shell == null)
-            {
-                shell = new Shell(this);
-                ElementHost.EnableModelessKeyboardInterop(shell.W);
-                shell.W.Closed += delegate { shell = null; open = false; if (S.Welcomed) Hidden(); else Quit(); }; // nothing runs without a yes to the terms
-                shell.W.Show();
-                open = true;
-                wake.Set();
-            }
+            if (shell == null) Build(null);
             if (shell.W.WindowState == System.Windows.WindowState.Minimized) shell.W.WindowState = System.Windows.WindowState.Normal;
             shell.W.Activate();
+        }
+
+        void Build(Shell old)
+        {
+            Shell mine = shell = new Shell(this);
+            ElementHost.EnableModelessKeyboardInterop(mine.W);
+            mine.W.Closed += delegate { if (shell != mine) return; shell = null; open = false; if (S.Welcomed) Hidden(); else Quit(); }; // nothing runs without a yes to the terms
+            if (old != null) mine.Follow(old);
+            mine.W.Show();
+            open = true;
+            wake.Set();
+        }
+
+        /// <summary>Another language: en or el. The window is built again, in the same place.</summary>
+        public void Speak(string lang)
+        {
+            bool was = L.Greek;
+            Change(s => s.Lang = lang);
+            L.Choose(lang);
+            if (L.Greek == was) return;
+            Words();
+            Ui(delegate
+            {
+                Shell old = shell;
+                if (old == null) return;
+                Build(old);
+                old.W.Close();
+            });
         }
 
         void Hidden()
         {
             if (stop) return;
-            if (!told) tray.ShowBalloonTip(5000, "Still on watch, next to the clock", "To stop it completely: right-click the icon and choose Quit.", ToolTipIcon.None);
+            if (!told) tray.ShowBalloonTip(5000, L.T("Still on watch, next to the clock|Συνεχίζω να προσέχω, δίπλα στο ρολόι"), L.T("To stop it completely: right-click the icon and choose Quit.|Για να σταματήσει τελείως: δεξί κλικ στο εικονίδιο και Έξοδος."), ToolTipIcon.None);
             told = true;
             Slim();
         }
@@ -246,7 +268,7 @@ namespace RamMing
 
     static class Program
     {
-        /// <summary>--settings file: another settings file. --dry: decide but touch nothing. --demo: made-up programs, for tests and store pictures.</summary>
+        /// <summary>--settings file: another settings file. --dry: decide but touch nothing. --demo: made-up programs, for tests and store pictures. --en, --el: the language, this time only.</summary>
         [STAThread]
         static void Main(string[] args)
         {
@@ -277,21 +299,22 @@ namespace RamMing
         static void Start(string[] args)
         {
             args = Launch.Flags(args, Pack.On);
-            if (Launch.TooPowerful(Native.ElevationType()))
-            {
-                if (!args.Contains("--tray")) MessageBox.Show("Ram-Ming does not run as administrator, because it does not need those rights.\n\nPlease start it normally.", "Ram-Ming");
-                return;
-            }
             int i = Array.IndexOf(args, "--settings");
             bool demo = args.Contains("--demo"), test = demo || args.Contains("--dry") || i >= 0;
             string file = i >= 0 && i + 1 < args.Length ? args[i + 1] : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ram-Ming", "settings.txt");
+            L.Choose(args.Contains("--en") ? "en" : args.Contains("--el") ? "el" : Settings.Load(file).Lang);
+            if (Launch.TooPowerful(Native.ElevationType()))
+            {
+                if (!args.Contains("--tray")) MessageBox.Show(L.T("Ram-Ming does not run as administrator, because it does not need those rights.\n\nPlease start it normally.|Το Ram-Ming δεν τρέχει ως διαχειριστής, γιατί δεν χρειάζεται αυτά τα δικαιώματα.\n\nΆνοιξέ το κανονικά."), "Ram-Ming");
+                return;
+            }
             bool first;
             EventWaitHandle only;
             try { only = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\Ram-Ming" + (test ? "-test" : ""), out first); }
             catch (Exception ex)
             {
                 if (!(ex is UnauthorizedAccessException || ex is WaitHandleCannotBeOpenedException || ex is IOException)) throw;
-                if (!args.Contains("--tray")) MessageBox.Show("Ram-Ming is already running as administrator, or another program uses its name.", "Ram-Ming");
+                if (!args.Contains("--tray")) MessageBox.Show(L.T("Ram-Ming is already running as administrator, or another program uses its name.|Το Ram-Ming τρέχει ήδη ως διαχειριστής, ή κάποιο άλλο πρόγραμμα χρησιμοποιεί το όνομά του."), "Ram-Ming");
                 return;
             }
             using (EventWaitHandle show = only)
@@ -308,8 +331,8 @@ namespace RamMing
                     Scanner sc = new Scanner();
                     g = new Guard { Dry = args.Contains("--dry"), Watch = true, Scan = sc.Scan, Fullscreen = () => sc.Fullscreen, Gaming = () => sc.Gaming, Ram = Native.Ram, Store = () => Native.CompressedStore, Close = Closer.Close, Compress = Squeezer.Squeeze, Settle = () => Thread.Sleep(1500) };
                 }
-                App app = new App(file, test, g.Dry ? "test: nothing real is touched" : test && !demo ? "test settings" : "by ATLAS-XV, beta", g, demo ? new Updater(false) { Home = Home() ?? "https://github.com/ATLAS-XV/Ram-Ming" } : new Updater(Pack.On) { Home = Home(), Look = () => Pack.LookForUpdate(), Install = (h, done) => Pack.InstallUpdate(h, done) }, hidden);
-                if (demo) { app.History = Demo.Past(); IList<Starter> made = Demo.Starting(); app.Starts = () => made; }
+                App app = new App(file, test, g.Dry ? "test: nothing real is touched|δοκιμή: δεν αγγίζεται τίποτα αληθινό" : test && !demo ? "test settings|δοκιμαστικές ρυθμίσεις" : "by ATLAS-XV, beta|από τον ATLAS-XV, beta", g, demo ? new Updater(false) { Home = Home() ?? "https://github.com/ATLAS-XV/Ram-Ming" } : new Updater(Pack.On) { Home = Home(), Look = () => Pack.LookForUpdate(), Install = (h, done) => Pack.InstallUpdate(h, done) }, hidden);
+                if (demo) { app.History = Demo.Past(); IList<Starter> made = Demo.Starting(); bool greek = L.Greek; app.Starts = () => { if (greek != L.Greek) { greek = L.Greek; made = Demo.Starting(); } return made; }; }
                 Control ui = new Control();
                 IntPtr make = ui.Handle;
                 RegisteredWaitHandle w = ThreadPool.RegisterWaitForSingleObject(show, delegate { try { ui.BeginInvoke((Action)app.Reveal); } catch (InvalidOperationException) { } }, null, -1, false);
