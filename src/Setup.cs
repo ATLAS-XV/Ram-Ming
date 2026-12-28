@@ -19,6 +19,7 @@ namespace RamMing
     sealed class SetupWindow
     {
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int size);
+        [DllImport("shell32.dll")] static extern void SHChangeNotify(int what, uint flags, IntPtr a, IntPtr b);
 
         public readonly Window W;
         readonly Installer to;
@@ -106,6 +107,7 @@ namespace RamMing
                     else if (stopped)
                     {
                         using (Stream app = Part("Ram-Ming.exe")) using (Stream licence = Part("LICENSE")) to.Install(app, licence, self, version, Text("home.txt").Trim());
+                        SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero); // Windows remembers icons: without this the old one can stay in the Start menu
                         if (ran) to.Open(openHidden);
                     }
                 }

@@ -9,7 +9,7 @@ $csc = "$net\csc.exe"
 $common = '/nologo', '/optimize+', '/platform:x64', '/codepage:65001', '/utf8output', '/warn:4', '/highentropyva+'
 $lib = 'Core.cs', 'Native.cs', 'Closer.cs', 'Guard.cs', 'Shortcut.cs', 'Startup.cs' | ForEach-Object { Join-Path $src $_ }
 
-$ico = Join-Path $src 'app.ico'   # drawn by make-icon.py
+$ico = Join-Path $src 'app.ico'   # drawn by make-icon.ps1
 
 if (-not $NoApp) {
     $out = Join-Path $(if ($To) { $To } else { Split-Path $src }) 'Ram-Ming.exe'
