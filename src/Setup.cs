@@ -19,7 +19,7 @@ namespace RamMing
     sealed class SetupWindow
     {
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int size);
-        [DllImport("shell32.dll")] static extern void SHChangeNotify(int what, uint flags, IntPtr a, IntPtr b);
+        [DllImport("shell32.dll")] internal static extern void SHChangeNotify(int what, uint flags, IntPtr a, IntPtr b);
 
         public readonly Window W;
         readonly Installer to;
@@ -36,13 +36,16 @@ namespace RamMing
             return x;
         }
 
+        /// <summary>What an installed copy is started with: nothing, or in a trial what keeps it away from the real one.</summary>
+        internal static string Trial(Installer to, string trial) { return trial == null ? "" : "--dry --settings \"" + Path.Combine(to.SettingsFolder, "settings.txt") + "\""; }
+
         static Stream Part(string name) { return Assembly.GetExecutingAssembly().GetManifestResourceStream(name); }
         static string Text(string name) { using (StreamReader r = new StreamReader(Part(name))) return r.ReadToEnd(); }
 
         public SetupWindow(Installer to, bool remove, string self, string trial)
         {
             this.to = to; this.remove = remove; this.self = self;
-            openWith = trial == null ? "" : "--dry --settings \"" + Path.Combine(to.SettingsFolder, "settings.txt") + "\"";
+            openWith = Trial(to, trial);
             openHidden = (openWith + " --tray").Trim();
             version = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
             string look = Text("Window.xaml");
@@ -142,7 +145,7 @@ namespace RamMing
         [DllImport("kernel32.dll")] static extern bool SetDefaultDllDirectories(uint where);
         [DllImport("kernel32.dll")] static extern bool SetProcessMitigationPolicy(int policy, ref uint flags, int size);
 
-        /// <summary>--uninstall: remove it. --test folder: try everything below that folder, away from the real program. --en, --el: the language.</summary>
+        /// <summary>--uninstall: remove it. --test folder: try everything below that folder, away from the real program. --quiet: install without a window, for Com-Manding. --en, --el: the language.</summary>
         [STAThread]
         static void Main(string[] args)
         {
@@ -168,9 +171,27 @@ namespace RamMing
             using (new Mutex(false, to.Signal + "-setup", out first))
             {
                 if (!first) return; // its window is already open
+                if (args.Contains("--quiet") && !args.Contains("--uninstall") && Quiet(to, self, trial)) return; // when that fails, the window says why
                 bool remove = args.Contains("--uninstall") || string.Equals(self, to.Remover, StringComparison.OrdinalIgnoreCase);
                 new Application().Run(new SetupWindow(to, remove, self, trial).W);
             }
+        }
+
+        /// <summary>The same as the button Install, for whoever pressed it in Com-Manding already. The terms are asked by Ram-Ming itself, when it is opened for the first time.</summary>
+        static bool Quiet(Installer to, string self, string trial)
+        {
+            try
+            {
+                bool ran = to.Running;
+                if (!to.Quit(8000)) return false;
+                Assembly me = Assembly.GetExecutingAssembly();
+                using (Stream app = me.GetManifestResourceStream("Ram-Ming.exe")) using (Stream licence = me.GetManifestResourceStream("LICENSE")) using (StreamReader home = new StreamReader(me.GetManifestResourceStream("home.txt")))
+                    to.Install(app, licence, self, me.GetName().Version.ToString(3), home.ReadToEnd().Trim());
+                SetupWindow.SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
+                if (ran) to.Open((SetupWindow.Trial(to, trial) + " --tray").Trim());
+                return true;
+            }
+            catch (Exception ex) { if (ex is IOException || ex is UnauthorizedAccessException || ex is System.ComponentModel.Win32Exception) return false; throw; }
         }
     }
 }

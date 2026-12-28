@@ -45,7 +45,7 @@ Ram-Ming watches which apps you are not using. When free RAM gets low, it asks W
 ## Download
 
 1. Download [Com-Manding-Setup.exe](https://github.com/ATLAS-XV/Com-Manding/releases/latest/download/Com-Manding-Setup.exe) and install it. [Com-Manding](https://github.com/ATLAS-XV/Com-Manding) is the launcher for all apps of ATLAS-XV.
-2. In its window, press Install next to Ram-Ming. Its own installer opens after the download: choose Install there.
+2. In its window, press Install next to Ram-Ming.
 3. Press Open. From then on you find Ram-Ming in the Start menu too.
 
 When a new version is out, Com-Manding shows an Update button.
