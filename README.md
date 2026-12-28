@@ -6,7 +6,7 @@ A free, open source RAM guard for Windows 10 and 11, by ATLAS-XV. This is a beta
 
 [Ελληνικά](README.el.md) · Try the RAM IT button in your browser: [ram-ming.github.io](https://ram-ming.github.io/)
 
-[<img src="pictures/download.png" width="320" alt="Download Ram-Ming: installer for Windows 10 and 11, free">](https://github.com/ATLAS-XV/Ram-Ming/releases/latest/download/Ram-Ming-Setup.exe)
+[<img src="pictures/download.png" width="320" alt="Get Ram-Ming with Com-Manding, for Windows 10 and 11, free">](https://github.com/ATLAS-XV/Com-Manding/releases/latest/download/Com-Manding-Setup.exe)
 
 ![The Ram-Ming window: all of your RAM as one live map, with a list of apps below it](pictures/main.png)
 
@@ -44,18 +44,22 @@ Ram-Ming watches which apps you are not using. When free RAM gets low, it asks W
 
 ## Download
 
-1. Download [Ram-Ming-Setup.exe](https://github.com/ATLAS-XV/Ram-Ming/releases/latest/download/Ram-Ming-Setup.exe).
-2. Double-click it and choose Install.
-3. Choose Open Ram-Ming. From then on you find it in the Start menu.
+1. Download [Com-Manding-Setup.exe](https://github.com/ATLAS-XV/Com-Manding/releases/latest/download/Com-Manding-Setup.exe) and install it. [Com-Manding](https://github.com/ATLAS-XV/Com-Manding) is the launcher for all apps of ATLAS-XV.
+2. In its window, press Install next to Ram-Ming. Its own installer opens after the download: choose Install there.
+3. Press Open. From then on you find Ram-Ming in the Start menu too.
 
-You need Windows 11, or Windows 10 version 22H2, on an ordinary 64-bit PC (Intel or AMD). It is installed for you only, in `%LOCALAPPDATA%\Programs\Ram-Ming`, and needs no administrator. For a new version do the same again: your settings stay.
+When a new version is out, Com-Manding shows an Update button.
+
+**Only Ram-Ming, without Com-Manding:** download [Ram-Ming-Setup.exe](https://github.com/ATLAS-XV/Ram-Ming/releases/latest/download/Ram-Ming-Setup.exe), double-click it and choose Install.
+
+You need Windows 11, or Windows 10 version 22H2, on an ordinary 64-bit PC (Intel or AMD). It is installed for you only, in `%LOCALAPPDATA%\Programs\Ram-Ming`, and needs no administrator. Your settings stay when you update.
 
 **To remove it**, open Windows Settings, Apps, Installed apps (Apps & features in Windows 10), and choose Uninstall next to Ram-Ming.
 
-**Windows may warn you** that it does not know the app, because it has no paid signature. Do not just click the warning away. First check that you have the file from this page: [the release](https://github.com/ATLAS-XV/Ram-Ming/releases/latest) shows its SHA-256, and this PowerShell command shows the one of your file.
+**Windows may warn you** that it does not know the app, because it has no paid signature. Do not just click the warning away. First check the file: [the release of Com-Manding](https://github.com/ATLAS-XV/Com-Manding/releases/latest) shows its SHA-256, and this PowerShell command shows the one of your file. For the files of Ram-Ming, look at [its own release](https://github.com/ATLAS-XV/Ram-Ming/releases/latest).
 
 ```powershell
-Get-FileHash "$HOME\Downloads\Ram-Ming-Setup.exe"
+Get-FileHash "$HOME\Downloads\Com-Manding-Setup.exe"
 ```
 
 If the two differ, delete the file. If they match and you trust this page, choose More info and Run anyway. On a PC with Smart App Control switched on, Windows may block it completely. Please leave that protection on.

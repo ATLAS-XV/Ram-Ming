@@ -6,7 +6,7 @@
 
 [English](README.md) · Δοκίμασε το κουμπί RAM IT στον browser σου: [ram-ming.github.io](https://ram-ming.github.io/)
 
-[<img src="pictures/download.png" width="320" alt="Κατέβασε το Ram-Ming: installer για Windows 10 και 11, δωρεάν">](https://github.com/ATLAS-XV/Ram-Ming/releases/latest/download/Ram-Ming-Setup.exe)
+[<img src="pictures/download.png" width="320" alt="Πάρε το Ram-Ming με το Com-Manding, για Windows 10 και 11, δωρεάν">](https://github.com/ATLAS-XV/Com-Manding/releases/latest/download/Com-Manding-Setup.exe)
 
 ![Το παράθυρο του Ram-Ming: όλη η RAM σου σε έναν ζωντανό χάρτη, με μια λίστα εφαρμογών από κάτω](pictures/main.png)
 
@@ -44,18 +44,22 @@
 
 ## Λήψη
 
-1. Κατέβασε το [Ram-Ming-Setup.exe](https://github.com/ATLAS-XV/Ram-Ming/releases/latest/download/Ram-Ming-Setup.exe).
-2. Κάνε διπλό κλικ και διάλεξε Εγκατάσταση.
-3. Διάλεξε Άνοιγμα Ram-Ming. Από εκεί και πέρα το βρίσκεις στο μενού Έναρξης.
+1. Κατέβασε το [Com-Manding-Setup.exe](https://github.com/ATLAS-XV/Com-Manding/releases/latest/download/Com-Manding-Setup.exe) και εγκατάστησέ το. Το [Com-Manding](https://github.com/ATLAS-XV/Com-Manding) είναι ο launcher για όλες τις εφαρμογές του ATLAS-XV.
+2. Στο παράθυρό του, πάτα Εγκατάσταση δίπλα στο Ram-Ming. Μετά τη λήψη ανοίγει ο δικός του installer: διάλεξε Εγκατάσταση κι εκεί.
+3. Πάτα Άνοιγμα. Από εκεί και πέρα το Ram-Ming υπάρχει και στο μενού Έναρξης.
 
-Χρειάζεσαι Windows 11, ή Windows 10 έκδοση 22H2, σε συνηθισμένο υπολογιστή 64-bit (Intel ή AMD). Εγκαθίσταται μόνο για σένα, στο `%LOCALAPPDATA%\Programs\Ram-Ming`, και δεν χρειάζεται διαχειριστή. Για νέα έκδοση κάνε ξανά το ίδιο: οι ρυθμίσεις σου μένουν.
+Όταν βγαίνει νέα έκδοση, το Com-Manding δείχνει κουμπί Ενημέρωση.
+
+**Μόνο το Ram-Ming, χωρίς το Com-Manding:** κατέβασε το [Ram-Ming-Setup.exe](https://github.com/ATLAS-XV/Ram-Ming/releases/latest/download/Ram-Ming-Setup.exe), κάνε διπλό κλικ και διάλεξε Εγκατάσταση.
+
+Χρειάζεσαι Windows 11, ή Windows 10 έκδοση 22H2, σε συνηθισμένο υπολογιστή 64-bit (Intel ή AMD). Εγκαθίσταται μόνο για σένα, στο `%LOCALAPPDATA%\Programs\Ram-Ming`, και δεν χρειάζεται διαχειριστή. Οι ρυθμίσεις σου μένουν όταν ενημερώνεις.
 
 **Για να το αφαιρέσεις**, άνοιξε τις Ρυθμίσεις των Windows, Εφαρμογές, Εγκατεστημένες εφαρμογές (Εφαρμογές και δυνατότητες στα Windows 10), και διάλεξε Κατάργηση εγκατάστασης δίπλα στο Ram-Ming.
 
-**Τα Windows μπορεί να σε προειδοποιήσουν** ότι δεν γνωρίζουν την εφαρμογή, γιατί δεν έχει πληρωμένη υπογραφή. Μην προσπεράσεις απλώς την προειδοποίηση. Πρώτα έλεγξε ότι έχεις το αρχείο από αυτή τη σελίδα: [η έκδοση](https://github.com/ATLAS-XV/Ram-Ming/releases/latest) δείχνει το SHA-256 του, και αυτή η εντολή PowerShell δείχνει του δικού σου αρχείου.
+**Τα Windows μπορεί να σε προειδοποιήσουν** ότι δεν γνωρίζουν την εφαρμογή, γιατί δεν έχει πληρωμένη υπογραφή. Μην προσπεράσεις απλώς την προειδοποίηση. Πρώτα έλεγξε το αρχείο: [η έκδοση του Com-Manding](https://github.com/ATLAS-XV/Com-Manding/releases/latest) δείχνει το SHA-256 του, και αυτή η εντολή PowerShell δείχνει του δικού σου αρχείου. Για τα αρχεία του Ram-Ming, δες [τη δική του έκδοση](https://github.com/ATLAS-XV/Ram-Ming/releases/latest).
 
 ```powershell
-Get-FileHash "$HOME\Downloads\Ram-Ming-Setup.exe"
+Get-FileHash "$HOME\Downloads\Com-Manding-Setup.exe"
 ```
 
 Αν διαφέρουν, σβήσε το αρχείο. Αν ταιριάζουν και εμπιστεύεσαι αυτή τη σελίδα, διάλεξε Περισσότερες πληροφορίες και Εκτέλεση οπωσδήποτε. Σε υπολογιστή με ενεργό το Smart App Control, τα Windows μπορεί να το μπλοκάρουν εντελώς. Άφησε ανοιχτή αυτή την προστασία.

@@ -1,6 +1,6 @@
 # The Ram-Ming name and logo
 
-"Ram-Ming", the Ram-Ming logo and the slogan "Idle apps hog your RAM. Ram them." are used by ATLAS-XV to identify this software. The name has been in public use for this software since 25 December 2025.
+"Ram-Ming", the Ram-Ming logo and the slogan "Idle apps hog your RAM. Ram them." are used by ATLAS-XV to identify this software. The name has been in public use for this software since 25 December 2026.
 
 They are unregistered marks. All rights in them are reserved.
 
