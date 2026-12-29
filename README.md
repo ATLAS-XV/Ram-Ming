@@ -50,21 +50,17 @@ Ram-Ming watches which apps you are not using. When free RAM gets low, it asks W
 
 When a new version is out, Com-Manding shows an Update button.
 
-**Only Ram-Ming, without Com-Manding:** download [Ram-Ming-Setup.exe](https://github.com/ATLAS-XV/Ram-Ming/releases/latest/download/Ram-Ming-Setup.exe), double-click it and choose Install.
-
 You need Windows 11, or Windows 10 version 22H2, on an ordinary 64-bit PC (Intel or AMD). It is installed for you only, in `%LOCALAPPDATA%\Programs\Ram-Ming`, and needs no administrator. Your settings stay when you update.
 
 **To remove it**, open Windows Settings, Apps, Installed apps (Apps & features in Windows 10), and choose Uninstall next to Ram-Ming.
 
-**Windows may warn you** that it does not know the app, because it has no paid signature. Do not just click the warning away. First check the file: [the release of Com-Manding](https://github.com/ATLAS-XV/Com-Manding/releases/latest) shows its SHA-256, and this PowerShell command shows the one of your file. For the files of Ram-Ming, look at [its own release](https://github.com/ATLAS-XV/Ram-Ming/releases/latest).
+**Windows may warn you** that it does not know the app, because it has no paid signature. Do not just click the warning away. First check the file: [the release of Com-Manding](https://github.com/ATLAS-XV/Com-Manding/releases/latest) shows its SHA-256, and this PowerShell command shows the one of your file. Com-Manding checks the files of Ram-Ming by itself.
 
 ```powershell
 Get-FileHash "$HOME\Downloads\Com-Manding-Setup.exe"
 ```
 
 If the two differ, delete the file. If they match and you trust this page, choose More info and Run anyway. On a PC with Smart App Control switched on, Windows may block it completely. Please leave that protection on.
-
-**Without installing:** [the release](https://github.com/ATLAS-XV/Ram-Ming/releases/latest) also has a zip. Extract it to a folder of its own, not in Downloads, and double-click `Ram-Ming.exe`. To remove that copy, switch off Start with Windows in its Settings, right-click its icon next to the clock, choose Quit, and delete its folder and `%LOCALAPPDATA%\Ram-Ming`.
 
 ## Build it yourself
 
