@@ -4,7 +4,7 @@
 
 A free, open source RAM guard for Windows 10 and 11, by ATLAS-XV. This is a beta.
 
-[Ελληνικά](README.el.md) · Try the RAM IT button in your browser: [darkhorizonproject.com](https://darkhorizonproject.com/)
+[Ελληνικά](README.el.md) · Try the RAM IT button in your browser: [darkhorizonproject.com/ram-ming](https://darkhorizonproject.com/ram-ming/)
 
 [<img src="pictures/download.png" width="320" alt="Get Ram-Ming with Com-Manding, for Windows 10 and 11, free">](https://github.com/ATLAS-XV/Com-Manding/releases/latest/download/Com-Manding-Setup.exe)
 
