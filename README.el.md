@@ -4,7 +4,7 @@
 
 Δωρεάν φύλακας της RAM, ανοιχτού κώδικα, για Windows 10 και 11, από τον ATLAS-XV. Είναι beta.
 
-[English](README.md) · Δοκίμασε το κουμπί RAM IT στον browser σου: [ram-ming.github.io](https://ram-ming.github.io/)
+[English](README.md) · Δοκίμασε το κουμπί RAM IT στον browser σου: [darkhorizonproject.com](https://darkhorizonproject.com/)
 
 [<img src="pictures/download.png" width="320" alt="Πάρε το Ram-Ming με το Com-Manding, για Windows 10 και 11, δωρεάν">](https://github.com/ATLAS-XV/Com-Manding/releases/latest/download/Com-Manding-Setup.exe)
 
